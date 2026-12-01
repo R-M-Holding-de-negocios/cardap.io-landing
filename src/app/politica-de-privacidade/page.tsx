@@ -1,4 +1,4 @@
-// GERADO por scripts/build-privacy-page.mjs a partir de
+// GERADO por scripts/build-legal-pages.mjs a partir de
 // Anfc-Cardapios/docs/legal/politica-de-privacidade.md (versão 0.4). Não edite à mão: mude a minuta e gere de novo.
 import type { Metadata } from 'next';
 import LegalPage from '@/components/public/LegalPage';
