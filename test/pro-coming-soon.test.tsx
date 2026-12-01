@@ -17,6 +17,11 @@ describe('Pro em breve no site', () => {
     expect(page).not.toContain('Continuar com o Pro');
     expect(page).toContain('<ProWaitlist />');
   });
+  // D-T7 do repositório Anfc-Cardapios: o Pro passa a citar o cardápio online, ainda em breve.
+  it('o Pro cita o cardápio online com entrega e retirada', () => {
+    expect(readFileSync('src/app/page.tsx', 'utf8')).toContain('Cardápio online próprio, com entrega e retirada');
+    expect(readFileSync('src/app/cadastro/RegistrationForm.tsx', 'utf8')).toContain("description:'Atendimento, delivery próprio e gestão do restaurante.'");
+  });
   it('o formulário de interesse manda só os campos aceitos, pela rota do site', () => {
     expect(waitlistPayload({ name: ' Ana ', email: ' ana@ex.com ', restaurantName: '', message: ' oi ' })).toEqual({ name: 'Ana', email: 'ana@ex.com', message: 'oi' });
     const html = renderToStaticMarkup(<ProWaitlist />);

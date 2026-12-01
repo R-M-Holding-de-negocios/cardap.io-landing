@@ -17,7 +17,7 @@ const plans=[
   {id:'basic',name:'Básico',price:'R$ 59',description:'Cardápio digital e pedidos das mesas.',comingSoon:false},
   {id:'essential',name:'Essencial',price:'R$ 79',description:'Cardápio, atendimento e relatórios.',comingSoon:false},
   // Pro "em breve" (F3-T3): aparece, mas não se escolhe; a API também recusa.
-  {id:'pro',name:'Pro',price:'R$ 149',description:'Atendimento e gestão do restaurante.',comingSoon:true},
+  {id:'pro',name:'Pro',price:'R$ 149',description:'Atendimento, delivery próprio e gestão do restaurante.',comingSoon:true},
 ] as const;
 export type SignupPlan=(typeof plans)[number]['id'];
 type PaymentMethod='PIX'|'CREDIT_CARD';

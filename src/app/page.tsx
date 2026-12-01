@@ -207,9 +207,11 @@ export default function HomePage() {
                 id: 'pro',
                 name: 'Pro',
                 price: 'R$ 149',
-                description: 'Para conectar o atendimento do salão à gestão do restaurante.',
+                description: 'Para vender também pelo seu próprio delivery e conectar tudo à gestão.',
                 features: [
                   'Tudo do Essencial',
+                  'Cardápio online próprio, com entrega e retirada',
+                  'Pedidos do delivery no painel, com acompanhamento para o cliente',
                   'Controle de estoque e inventários',
                   'Cadastro e acompanhamento de fornecedores',
                   'Pedidos de compra, recebimentos e devoluções',
