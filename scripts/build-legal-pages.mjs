@@ -16,15 +16,14 @@ const DOCS = [
     swaps: [
       ['| Nome, CNPJ, e-mail, WhatsApp | Analisar a candidatura e falar com você **(CNPJ depende da F3-T30)** |', '| Nome, e-mail, WhatsApp e o que você informar na candidatura | Analisar a candidatura e falar com você |'],
       [' **[PENDENTE — revisão\njurídica: país de tratamento e garantia usada para cada um, conforme os termos de cada fornecedor.]**', ''],
-      ['Os prazos abaixo são aplicados por uma rotina automática do sistema. **(depende da F3-T29; os\nprazos marcados com \\* são proposta do Claude e o João confirma na spec dessa tarefa)**',
+      ['Os prazos abaixo são aplicados por uma rotina automática do sistema. **(depende da F3-T29, segunda\nparte, nas linhas que não dizem "Já é automático"; todos os prazos foram confirmados pelo João em 01/12/2026)**',
        'Estes são os prazos que adotamos. A exclusão já é automática nas linhas que dizem isso; nas demais, a\nrotina automática está em implantação.'],
-      [' **[PENDENTE — prazo a definir na F3-T29]**', ''],
       [' **[PENDENTE — tarefa F4-T5: descrever as cópias de segurança quando a rotina de backup estiver em operação.]**', ''],
       [' **[PENDENTE — revisão jurídica: idade mínima para criar a conta de cliente do\ncardápio online, que hoje não é perguntada.]**', ''],
       ['Mudanças relevantes serão avisadas **[PENDENTE: canal]**.', 'As mudanças são publicadas nesta página.'],
       ['(base proposta: consentimento)', '(base legal: consentimento)'],
     ],
-    after: md => md.replaceAll('Base legal proposta', 'Base legal').replaceAll(' \\* |', ' |').replaceAll(' \\*\n', '\n'),
+    after: md => md.replaceAll('Base legal proposta', 'Base legal'),
   },
   {
     file: 'politica-de-cookies.md', route: 'politica-de-cookies', title: 'Política de Cookies', component: 'CookiesPage', first: '## 1. O que são', sections: 6,

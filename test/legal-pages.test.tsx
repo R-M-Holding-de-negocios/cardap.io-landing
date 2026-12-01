@@ -19,7 +19,7 @@ const pages = [
 
 describe.each(pages)('página legal: $name', ({ name, route, html, sections, has }) => {
   it('traz a versão e o conteúdo da minuta', () => {
-    expect(html).toContain(name === 'termos' ? TERMS_VERSION : 'Versão 0.4, de 01/12/2026');
+    expect(html).toContain(name === 'cookies' ? 'Versão 0.4, de 01/12/2026' : TERMS_VERSION);
     for (const text of has) expect(html, text).toContain(text);
     expect(html.match(/<h2/g)!.length).toBe(sections);
   });
