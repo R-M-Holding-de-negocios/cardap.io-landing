@@ -22,13 +22,14 @@ const field = 'mt-1 block min-h-11 w-full rounded-xl border border-outline p-3';
 // Promoção por afiliado (F3-T23). Quem se cadastra pelo código deste afiliado recebe a promoção;
 // mudar aqui não altera quem já se cadastrou.
 export default function AffiliatePromotion({ affiliateId, status, promotion, onSaved }: { affiliateId: string; status: string; promotion: AffiliatePromotionData | null; onSaved: () => void }) {
-  const [active, setActive] = useState(promotion?.active ?? false), [trialDays, setTrialDays] = useState(String(promotion?.trialDays ?? 0));
+  // F3-T26 (resposta 12 do João, 29/11/2026): não há mais teste grátis. A promoção é só o desconto; a API recusa dias de teste.
+  const [active, setActive] = useState(promotion?.active ?? false);
   const [discountPercent, setDiscountPercent] = useState(String(promotion?.discountPercent ?? 0)), [discountMonths, setDiscountMonths] = useState(String(promotion?.discountMonths ?? 0));
   const [validUntil, setValidUntil] = useState(promotion?.validUntil ?? ''), [reason, setReason] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState(false);
   async function save(event: React.FormEvent) {
     event.preventDefault(); setBusy(true); setError(''); setSaved(false);
     try {
-      const response = await fetch(`/api/platform-admin/affiliates/${encodeURIComponent(affiliateId)}/promotion`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ active, trialDays: Number(trialDays), discountPercent: Number(discountPercent), discountMonths: Number(discountMonths), validUntil: validUntil || null, reason }) });
+      const response = await fetch(`/api/platform-admin/affiliates/${encodeURIComponent(affiliateId)}/promotion`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ active, trialDays: 0, discountPercent: Number(discountPercent), discountMonths: Number(discountMonths), validUntil: validUntil || null, reason }) });
       const data = await response.json();
       if (!response.ok) throw Error(data.error || 'Promoção não salva.');
       setReason(''); setSaved(true); onSaved();
@@ -38,11 +39,10 @@ export default function AffiliatePromotion({ affiliateId, status, promotion, onS
   return <form onSubmit={save} className="space-y-3 rounded-xl border border-outline p-4">
     <h3 className="font-black">Promoção</h3>
     <p className="text-sm">{promotionSummary(promotion)}</p>
-    <p className="text-sm text-muted">Vale para quem se cadastrar pelo código deste afiliado. Mudar ou desligar não altera quem já se cadastrou.</p>
+    <p className="text-sm text-muted">Vale para quem se cadastrar pelo código deste afiliado. Mudar ou desligar não altera quem já se cadastrou. Não há teste grátis: a promoção é o desconto nas primeiras mensalidades.</p>
     {status !== 'approved' && <p role="note" className="text-sm text-muted">Só afiliado aprovado pode ter promoção ativa.</p>}
     <label className="flex min-h-11 items-center gap-2 text-sm font-bold"><input type="checkbox" checked={active} onChange={e => setActive(e.target.checked)} className="h-5 w-5" />Promoção ativa</label>
     <div className="grid gap-3 sm:grid-cols-2">
-      <label className="text-sm font-bold">Dias de teste grátis<input type="number" min={0} max={PROMOTION_LIMITS.trialDays} step={1} required value={trialDays} onChange={e => setTrialDays(e.target.value)} className={field} /><span className="font-normal text-muted">0 para não dar teste.</span></label>
       <label className="text-sm font-bold">Válida para cadastros até<input type="date" value={validUntil} onChange={e => setValidUntil(e.target.value)} className={field} /><span className="font-normal text-muted">Em branco: sem data final.</span></label>
       <label className="text-sm font-bold">Desconto (%)<input type="number" min={0} max={PROMOTION_LIMITS.discountPercent} step={1} required value={discountPercent} onChange={e => setDiscountPercent(e.target.value)} className={field} /><span className="font-normal text-muted">0 para não dar desconto. Máximo {PROMOTION_LIMITS.discountPercent}%.</span></label>
       <label className="text-sm font-bold">Mensalidades com desconto<input type="number" min={0} max={PROMOTION_LIMITS.discountMonths} step={1} required value={discountMonths} onChange={e => setDiscountMonths(e.target.value)} className={field} /><span className="font-normal text-muted">Quantas das primeiras mensalidades têm o desconto.</span></label>

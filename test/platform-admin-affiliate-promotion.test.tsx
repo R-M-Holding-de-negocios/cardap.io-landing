@@ -24,7 +24,8 @@ describe('promoção por afiliado no painel', () => {
 
   it('o formulário traz os campos com os valores atuais e exige motivo', () => {
     const html = renderToStaticMarkup(<AffiliatePromotion affiliateId="aff-1" status="approved" promotion={promotion} onSaved={() => {}} />);
-    for (const text of ['Promoção ativa', 'Dias de teste grátis', 'Desconto (%)', 'Mensalidades com desconto', 'Válida para cadastros até', 'Motivo', 'value="14"', 'value="30"', 'value="3"', 'value="2027-01-31"', 'max="90"', 'max="365"']) expect(html).toContain(text);
+    expect(html).not.toContain('Dias de teste grátis'); // F3-T26: sem teste grátis
+    for (const text of ['Promoção ativa', 'Não há teste grátis', 'Desconto (%)', 'Mensalidades com desconto', 'Válida para cadastros até', 'Motivo', 'value="30"', 'value="3"', 'value="2027-01-31"', 'max="90"']) expect(html).toContain(text);
     expect(html).toContain('não altera quem já se cadastrou');
     expect(html).not.toContain('Só afiliado aprovado');
   });
