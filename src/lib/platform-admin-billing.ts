@@ -22,6 +22,7 @@ export const IGNORE_REASON_LABELS: Record<string, string> = {
   contract_canceled: 'Contrato já cancelado',
   invalid_net_value: 'Valor líquido inválido',
   subscription_charge_deleted: 'Cobrança de assinatura apagada no Asaas (só registrado)',
+  owner_canceled: 'Assinatura removida a pedido do dono (cancelamento pelo painel); nada a fazer',
 };
 
 export const label = (map: Record<string, string>, code: string | null | undefined) => (code && map[code]) || code || '—';

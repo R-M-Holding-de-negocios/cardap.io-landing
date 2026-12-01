@@ -5,7 +5,20 @@ export type BillingContract = {
   hasCustomer: boolean; hasPayment: boolean; hasSubscription: boolean; invoiceUrl: string | null;
   lastErrorCode: string | null; lastErrorAt: number | null;
   providerCustomerId: string | null; providerPaymentId: string | null; providerSubscriptionId: string | null;
+  /** F3-T27: primeira mensalidade confirmada e, se o dono cancelou, o cancelamento. */
+  firstPaidAt?: string | null; cancellation?: BillingCancellation | null;
 };
+export type BillingCancellation = { requestedAt: string; accessUntil: string; accessEndedAt: string | null; refundCents: number | null; refundStatus: string | null; refundLastError: string | null; subscriptionRemoved: boolean | number };
+const REFUND_STATUS: Record<string, string> = { pending: 'pedida ao Asaas, em andamento', done: 'feita', failed: 'não saiu; o sistema tenta de novo a cada 30 minutos', denied: 'negada pelo Asaas' };
+/** Linhas do cancelamento pedido pelo dono, para a ficha do restaurante. */
+export function cancellationLines(cancellation: BillingCancellation): string[] {
+  return [
+    `Cancelada pelo dono em ${dateTime(cancellation.requestedAt)}.`,
+    cancellation.accessEndedAt ? `Acesso encerrado em ${dateTime(cancellation.accessEndedAt)}.` : `Acesso até ${dateTime(cancellation.accessUntil)}.`,
+    cancellation.refundCents === null ? 'Sem devolução (fora dos 7 dias ou não era a primeira contratação).' : `Devolução de ${money(cancellation.refundCents)}: ${REFUND_STATUS[cancellation.refundStatus ?? ''] ?? 'situação desconhecida'}.`,
+    ...(cancellation.subscriptionRemoved ? [] : ['A assinatura ainda não foi removida no Asaas; o sistema tenta de novo a cada minuto.']),
+  ];
+}
 export type BillingEvent = { eventType: string; processingStatus: string; ignoreReason: string | null; receivedAt: string; contractId: string | null };
 
 const empty = 'rounded-2xl border border-outline bg-white p-5 text-muted';
@@ -32,6 +45,10 @@ export default function RestaurantBilling({ contracts, events }: { contracts: Bi
             <div><dt className="font-bold text-muted">Assinatura no Asaas</dt><dd className={code}>{contract.providerSubscriptionId || 'não criada'}</dd></div>
             <div><dt className="font-bold text-muted">Contrato</dt><dd className={code}>{contract.id}</dd></div>
           </dl>
+          {contract.cancellation && <div role="note" className={`mt-4 rounded-xl border p-3 text-sm ${['failed', 'denied'].includes(contract.cancellation.refundStatus ?? '') ? 'border-red-300 bg-red-50 text-red-900' : 'border-outline bg-cream'}`}>
+            {cancellationLines(contract.cancellation).map(line => <p key={line}>{line}</p>)}
+            {contract.cancellation.refundLastError && contract.cancellation.refundStatus !== 'done' && <p className="mt-1">Código: <span className={code}>{contract.cancellation.refundLastError}</span></p>}
+          </div>}
           {failure && <div role="note" className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900">
             <p className="font-bold">{failure}</p>
             <p className="mt-1">Código: <span className={code}>{contract.lastErrorCode}</span> · {dateTime(contract.lastErrorAt)}</p>

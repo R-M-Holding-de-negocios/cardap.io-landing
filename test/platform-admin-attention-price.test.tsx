@@ -13,8 +13,8 @@ describe('fila de atenção: preço cheio', () => {
   });
   it('aparece na fila com o restaurante', () => {
     const data = {
-      counts: { charge_failed: 0, missing_subscription: 0, overdue: 0, stalled_signup: 0, price_not_restored: 1, open_tickets: 0, payouts_due: 0, payouts_awaiting_transfer: 0 },
-      items: { charge_failed: [], missing_subscription: [], overdue: [], stalled_signup: [], price_not_restored: [{ id: 'rest-1', name: 'Cantina', since: '2026-11-27T10:00:00.000Z' }] },
+      counts: { charge_failed: 0, missing_subscription: 0, overdue: 0, stalled_signup: 0, price_not_restored: 1, refund_stuck: 0, open_tickets: 0, payouts_due: 0, payouts_awaiting_transfer: 0 },
+      items: { charge_failed: [], missing_subscription: [], overdue: [], stalled_signup: [], refund_stuck: [], price_not_restored: [{ id: 'rest-1', name: 'Cantina', since: '2026-11-27T10:00:00.000Z' }] },
     };
     const html = renderToStaticMarkup(<AttentionQueue data={data as never} />);
     expect(html).toContain('Não voltou ao preço cheio');
