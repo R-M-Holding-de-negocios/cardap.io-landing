@@ -7,7 +7,7 @@ import { OwnerContact, type RestaurantRow } from '@/components/platform-admin/Re
 import { ATTENTION_CODES, ATTENTION_LABELS } from '@/lib/platform-admin-attention';
 import RestaurantPromotion from './RestaurantPromotion';
 import RestaurantAccessReset from './RestaurantAccessReset';
-import RestaurantManagementAccess from './RestaurantManagementAccess';
+import RestaurantManagementAccess, { RestaurantOnlineAccess } from './RestaurantManagementAccess';
 
 type Page<T> = { items: T[]; nextCursor: string | null };
 const button = 'min-h-11 rounded-full border border-outline px-4 font-bold disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action';
@@ -77,6 +77,7 @@ export default function RestaurantDetail({ id }: { id: string }) {
     {restaurant && <RestaurantUsage usage={restaurant.usage} />}
     {restaurant && <RestaurantAccessReset id={id} suspended={restaurant.accessStatus === 'suspended'} />}
     {restaurant && <RestaurantManagementAccess id={id} management={restaurant.management} />}
+    {restaurant && <RestaurantOnlineAccess id={id} online={restaurant.online} />}
     {ready && <>
       <BillingActions id={id} onChanged={() => void load()} />
       <RestaurantBilling contracts={contracts} events={events} />
