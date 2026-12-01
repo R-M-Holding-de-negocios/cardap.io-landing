@@ -10,13 +10,13 @@ const randomInt = (max: number) => crypto.getRandomValues(new Uint32Array(1))[0]
 const pick = <T,>(items: readonly T[]) => items[randomInt(items.length)];
 const digits = (count: number) => Array.from({ length: count }, () => randomInt(10)).join('');
 
-/** CPF fictício com dígitos verificadores válidos. */
-function randomCpf() {
+/** CNPJ fictício (matriz 0001) com dígitos verificadores válidos. O cadastro só aceita CNPJ (01/12/2026). */
+function randomCnpj() {
   let base: number[];
-  do base = Array.from({ length: 9 }, () => randomInt(10)); while (base.every(d => d === base[0]));
-  for (const len of [9, 10]) {
-    let sum = 0; for (let i = 0; i < len; i++) sum += base[i] * (len + 1 - i);
-    const rest = (sum * 10) % 11; base.push(rest === 10 ? 0 : rest);
+  do base = [...Array.from({ length: 8 }, () => randomInt(10)), 0, 0, 0, 1]; while (base.slice(0, 8).every(d => d === base[0]));
+  for (const len of [12, 13]) {
+    let sum = 0; for (let i = 0; i < len; i++) sum += base[i] * (2 + ((len - 1 - i) % 8));
+    const rest = sum % 11; base.push(rest < 2 ? 0 : 11 - rest);
   }
   return base.join('');
 }
@@ -32,7 +32,8 @@ export function randomSignupData() {
     ownerName: `${pick(names)} ${pick(surnames)}`,
     email: `teste-${id}@example.com`,
     phone: `(11) 9${digits(4)}-${digits(4)}`,
-    cpfCnpj: randomCpf(),
+    cpfCnpj: randomCnpj(),
+    address: { cep: '01310100', street: 'Avenida Paulista', number: String(100 + randomInt(1900)), complement: '', district: 'Bela Vista', city: 'São Paulo', state: 'SP' },
     password: `Teste-${digits(8)}`,
   };
 }

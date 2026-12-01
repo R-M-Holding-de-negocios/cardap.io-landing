@@ -56,3 +56,18 @@ export function passwordProblem(password: string): string | null {
   if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) return 'A senha passou do tamanho máximo. Letras com acento e emojis ocupam mais espaço; use até 72 letras sem acento.';
   return null;
 }
+
+/** Só CNPJ (cadastro do restaurante, decisão do João de 01/12/2026): normalizado se válido; null se não. */
+export function validCnpj(value: string): string | null {
+  const doc = normalizeCpfCnpj(value);
+  return doc.length === 14 && cnpjOk(doc) ? doc : null;
+}
+
+/** Mensagem do campo CNPJ do cadastro, ou null se vale. CPF não é mais aceito em cadastro novo. */
+export function cnpjProblem(value: string): string | null {
+  const doc = normalizeCpfCnpj(value);
+  if (!doc) return 'Informe o CNPJ do restaurante.';
+  if (doc.length === 11) return 'Informe o CNPJ do restaurante (14 números). O CPF não é aceito no cadastro.';
+  if (doc.length !== 14) return 'O CNPJ tem 14 caracteres. Confira o número.';
+  return validCnpj(doc) ? null : 'CNPJ inválido. Confira os caracteres.';
+}

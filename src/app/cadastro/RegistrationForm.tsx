@@ -8,10 +8,14 @@ import { registrationApiUrl, registrationErrorMessage } from '@/lib/registration
 import { signupCompletion, signupEntryUrl, type SignupCompletion, type SignupResult } from '@/lib/signup-result';
 import { randomSignupData } from '@/lib/test-signup-data';
 import { promotionSummary, type SignupPromotion } from '@/lib/signup-promotion';
-import { cpfCnpjProblem, normalizeCpfCnpj, passwordProblem } from '@/lib/cpf-cnpj';
+import { cnpjProblem, normalizeCpfCnpj, passwordProblem } from '@/lib/cpf-cnpj';
+import { addressProblem, cepDigits, formatCep, normalizeAddress, UFS, type Address, type AddressField } from '@/lib/address';
+import { companyAddress, companyNotice, companyPayload, lookup, lookupPath, titleCase, type CepResult, type CompanyNotice, type CompanyResult } from '@/lib/signup-lookup';
 import TermsAcceptance from '@/components/public/TermsAcceptance';
 
-type FieldErrors={cpfCnpj?:string;password?:string;acceptTerms?:string};
+type FieldErrors={cpfCnpj?:string;password?:string;acceptTerms?:string}&Partial<Record<`address.${AddressField}`,string>>;
+const EMPTY_ADDRESS:Address={cep:'',street:'',number:'',complement:'',district:'',city:'',state:''};
+const ADDRESS_LABELS:[AddressField,string,string][]=[['street','Rua','Rua das Flores'],['number','Número','120 ou S/N'],['complement','Complemento (opcional)','Loja 2'],['district','Bairro','Centro'],['city','Cidade','Feira de Santana']];
 
 const plans=[
   {id:'basic',name:'Básico',price:'R$ 59',description:'Cardápio digital e pedidos das mesas.',comingSoon:false},
@@ -51,12 +55,45 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
   },[ref]);
   const summary=promotionSummary(promotion,planId);
   const [generated,setGenerated]=useState<{email:string;password:string}|null>(null);
+  // CNPJ e endereço (spec 2026-12-01-cep-cnpj): a busca só ajuda; falhou, a pessoa digita.
+  const [address,setAddress]=useState<Address>(EMPTY_ADDRESS);
+  const [company,setCompany]=useState<CompanyResult|null>(null);
+  const [companyInfo,setCompanyInfo]=useState<CompanyNotice|null>(null);
+  const [cepInfo,setCepInfo]=useState('');
+  const [searching,setSearching]=useState<''|'cep'|'cnpj'>('');
+  const lastLookup=useRef({cep:'',cnpj:''});
+  const editAddress=(field:AddressField,value:string)=>{setAddress(current=>({...current,[field]:value}));setFieldErrors(current=>({...current,[`address.${field}`]:undefined}));};
+  async function searchCnpj(value:string){
+    const path=lookupPath('cnpj',value);if(!path||lastLookup.current.cnpj===path)return;
+    lastLookup.current.cnpj=path;setSearching('cnpj');setCompanyInfo(null);
+    const result=await lookup<CompanyResult>(path);setSearching('');
+    setCompanyInfo(companyNotice(result));
+    if(!result.ok){setCompany(null);return;}
+    setCompany(result.data);
+    const form=formRef.current,name=form?.elements.namedItem('restaurantName');
+    if(name instanceof HTMLInputElement&&!name.value.trim())name.value=titleCase(result.data.tradeName||result.data.legalName);
+    // Endereço da Receita só entra se a pessoa ainda não começou a digitar o dela.
+    setAddress(current=>cepDigits(current.cep)||current.street?current:companyAddress(result.data.address));
+  }
+  async function searchCep(value:string){
+    const path=lookupPath('cep',value);if(!path||lastLookup.current.cep===path)return;
+    lastLookup.current.cep=path;setSearching('cep');setCepInfo('');
+    const result=await lookup<CepResult>(path);setSearching('');
+    if(!result.ok){setCepInfo(result.message);return;}
+    const found=result.data;
+    setAddress(current=>({...current,street:found.street||current.street,district:found.district||current.district,city:found.city||current.city,state:found.state||current.state}));
+    setFieldErrors(current=>({...current,'address.street':undefined,'address.district':undefined,'address.city':undefined,'address.state':undefined}));
+    if(!found.street)setCepInfo('Este CEP é da cidade inteira. Digite a rua e o bairro.');
+    const next=formRef.current?.elements.namedItem(found.street?'address.number':'address.street');if(next instanceof HTMLInputElement)next.focus();
+  }
 
   // Só na homologação e no desenvolvimento: preenche o formulário com dados fictícios.
   function fillTestData(){
     const form=formRef.current;if(!form)return;
     const data=randomSignupData();
-    for(const [name,value] of Object.entries(data)){const field=form.elements.namedItem(name);if(field instanceof HTMLInputElement)field.value=value;}
+    const {address:testAddress,...fields}=data;
+    for(const [name,value] of Object.entries(fields)){const field=form.elements.namedItem(name);if(field instanceof HTMLInputElement)field.value=value;}
+    setAddress(testAddress);setCompany(null);setCompanyInfo(null);
     const terms=form.elements.namedItem('acceptTerms');if(terms instanceof HTMLInputElement)terms.checked=true;
     setGenerated({email:data.email,password:data.password});
   }
@@ -66,12 +103,14 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
     const form=new FormData(event.currentTarget);
     // Mesma regra do servidor (F3-T6): confere antes de enviar e mostra o erro embaixo do campo.
     const problems:FieldErrors={};
-    const documentProblem=cpfCnpjProblem(String(form.get('cpfCnpj')||'')),secretProblem=passwordProblem(String(form.get('password')||''));
+    const documentProblem=cnpjProblem(String(form.get('cpfCnpj')||'')),secretProblem=passwordProblem(String(form.get('password')||''));
     if(documentProblem)problems.cpfCnpj=documentProblem;
+    const placeProblem=addressProblem(address);
+    if(placeProblem)problems[`address.${placeProblem.field}`]=placeProblem.error;
     if(secretProblem)problems.password=secretProblem;
     setFieldErrors(problems);
-    const first=(['cpfCnpj','password'] as const).find(name=>problems[name]);
-    if(first){const field=event.currentTarget.elements.namedItem(first);if(field instanceof HTMLInputElement)field.focus();return;}
+    const first=(['cpfCnpj',...(placeProblem?[`address.${placeProblem.field}`]:[]),'password'] as (keyof FieldErrors)[]).find(name=>problems[name]);
+    if(first){const field=event.currentTarget.elements.namedItem(first);if(field instanceof HTMLInputElement||field instanceof HTMLSelectElement)field.focus();return;}
     setLoading(true);
     const payload={
       restaurantName:String(form.get('restaurantName')||''),
@@ -79,6 +118,8 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
       email:String(form.get('email')||''),
       phone:String(form.get('phone')||''),
       cpfCnpj:normalizeCpfCnpj(String(form.get('cpfCnpj')||'')),
+      address:normalizeAddress(address),
+      ...(companyPayload(company,String(form.get('cpfCnpj')||''))?{company:companyPayload(company,String(form.get('cpfCnpj')||''))}:{}),
       password:String(form.get('password')||''),
       acceptTerms:form.get('acceptTerms')==='on',
       planId,paymentMethod,...(ref.trim()?{ref:ref.trim().toUpperCase()}:{})
@@ -86,7 +127,7 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
     try{
       const response=await fetch(apiUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),credentials:'same-origin'});
       const result=await response.json() as SignupResult;
-      if((result.field==='cpfCnpj'||result.field==='password')&&typeof result.error==='string'){setFieldErrors({[result.field]:result.error});return;}
+      if((result.field==='cpfCnpj'||result.field==='password'||String(result.field||'').startsWith('address.'))&&typeof result.error==='string'){setFieldErrors({[result.field as keyof FieldErrors]:result.error});return;}
       if(result.field==='acceptTerms'&&typeof result.error==='string'){setFieldErrors({acceptTerms:result.error});return;}
       if(!response.ok||result.success!==true)throw new Error(registrationErrorMessage(result.error));
       // Vai direto ao sistema já logado; no modo de teste mostra antes o e-mail e a senha gerados.
@@ -127,8 +168,17 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
             <label className="block text-sm font-bold">Seu nome<input name="ownerName" required maxLength={120} className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3" placeholder="Nome completo"/></label>
             <label className="block text-sm font-bold">E-mail<input name="email" type="email" autoComplete="email" required maxLength={254} className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3" placeholder="voce@restaurante.com"/></label>
             <label className="block text-sm font-bold">WhatsApp<input name="phone" type="tel" autoComplete="tel" required className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3" placeholder="(11) 99999-9999"/></label>
-            <label className="block text-sm font-bold">CPF ou CNPJ para cobrança<input name="cpfCnpj" autoComplete="off" autoCapitalize="characters" required maxLength={18} aria-invalid={!!fieldErrors.cpfCnpj} aria-describedby={fieldErrors.cpfCnpj?'cpfCnpj-error':undefined} onInput={()=>setFieldErrors(current=>({...current,cpfCnpj:undefined}))} className={`mt-1 min-h-12 w-full rounded-xl border p-3 ${fieldErrors.cpfCnpj?'border-red-500':'border-outline'}`} placeholder="Documento do responsável pela assinatura"/>{fieldErrors.cpfCnpj&&<span id="cpfCnpj-error" role="alert" className="mt-1 block text-xs font-bold text-red-700">{fieldErrors.cpfCnpj}</span>}<span className="mt-1 block text-xs font-normal text-muted">Usado pelo Asaas para emitir a mensalidade.</span></label>
+            <label className="block text-sm font-bold">CNPJ do restaurante<input name="cpfCnpj" inputMode="numeric" autoComplete="off" autoCapitalize="characters" required maxLength={18} aria-invalid={!!fieldErrors.cpfCnpj} aria-describedby={fieldErrors.cpfCnpj?'cpfCnpj-error':'cpfCnpj-info'} onInput={event=>{setFieldErrors(current=>({...current,cpfCnpj:undefined}));void searchCnpj(event.currentTarget.value);}} onBlur={event=>void searchCnpj(event.currentTarget.value)} className={`mt-1 min-h-12 w-full rounded-xl border p-3 ${fieldErrors.cpfCnpj?'border-red-500':'border-outline'}`} placeholder="00.000.000/0000-00"/>{fieldErrors.cpfCnpj&&<span id="cpfCnpj-error" role="alert" className="mt-1 block text-xs font-bold text-red-700">{fieldErrors.cpfCnpj}</span>}
+              <span id="cpfCnpj-info" aria-live="polite" className="mt-1 block text-xs font-normal">{searching==='cnpj'?<span className="text-muted">Buscando na Receita Federal...</span>:companyInfo?<span className={companyInfo.tone==='ok'?'font-bold text-emerald-700':'rounded-lg bg-amber-50 px-2 py-1 font-bold text-amber-800'}>{companyInfo.text}</span>:<span className="text-muted">Preenchemos o nome e o endereço com os dados da Receita. Também usado pelo Asaas para emitir a mensalidade.</span>}</span></label>
           </div>
+          <fieldset className="space-y-4"><legend className="mb-1 font-bold">Endereço do restaurante</legend>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="block text-sm font-bold">CEP<input name="address.cep" inputMode="numeric" autoComplete="postal-code" required maxLength={9} value={formatCep(address.cep)} aria-invalid={!!fieldErrors['address.cep']} aria-describedby="address-cep-info" onChange={event=>{editAddress('cep',cepDigits(event.target.value));void searchCep(event.target.value);}} className={`mt-1 min-h-12 w-full rounded-xl border p-3 ${fieldErrors['address.cep']?'border-red-500':'border-outline'}`} placeholder="44001-000"/>
+                <span id="address-cep-info" aria-live="polite" className="mt-1 block text-xs font-normal">{fieldErrors['address.cep']?<span role="alert" className="font-bold text-red-700">{fieldErrors['address.cep']}</span>:searching==='cep'?<span className="text-muted">Buscando o endereço...</span>:cepInfo?<span className="font-bold text-amber-800">{cepInfo}</span>:<span className="text-muted">Preenche rua, bairro e cidade.</span>}</span></label>
+              {ADDRESS_LABELS.map(([field,label,placeholder])=><label key={field} className={`block text-sm font-bold ${field==='street'?'sm:col-span-2':''}`}>{label}<input name={`address.${field}`} required={field!=='complement'} maxLength={field==='number'?20:field==='street'?120:80} value={address[field]} aria-invalid={!!fieldErrors[`address.${field}`]} onChange={event=>editAddress(field,event.target.value)} className={`mt-1 min-h-12 w-full rounded-xl border p-3 ${fieldErrors[`address.${field}`]?'border-red-500':'border-outline'}`} placeholder={placeholder}/>{fieldErrors[`address.${field}`]&&<span role="alert" className="mt-1 block text-xs font-bold text-red-700">{fieldErrors[`address.${field}`]}</span>}</label>)}
+              <label className="block text-sm font-bold">Estado (UF)<select name="address.state" required value={address.state} aria-invalid={!!fieldErrors['address.state']} onChange={event=>editAddress('state',event.target.value)} className={`mt-1 min-h-12 w-full rounded-xl border bg-white p-3 ${fieldErrors['address.state']?'border-red-500':'border-outline'}`}><option value="">Escolha</option>{UFS.map(uf=><option key={uf} value={uf}>{uf}</option>)}</select>{fieldErrors['address.state']&&<span role="alert" className="mt-1 block text-xs font-bold text-red-700">{fieldErrors['address.state']}</span>}</label>
+            </div>
+          </fieldset>
           <label className="block text-sm font-bold">Senha de acesso<input name="password" type="password" autoComplete="new-password" required minLength={12} aria-invalid={!!fieldErrors.password} aria-describedby={fieldErrors.password?'password-error':undefined} onInput={()=>setFieldErrors(current=>({...current,password:undefined}))} className={`mt-1 min-h-12 w-full rounded-xl border p-3 ${fieldErrors.password?'border-red-500':'border-outline'}`}/>{fieldErrors.password&&<span id="password-error" role="alert" className="mt-1 block text-xs font-bold text-red-700">{fieldErrors.password}</span>}<span className="mt-1 block text-xs font-normal text-muted">Use ao menos 12 caracteres.</span></label>
           <label className="block text-sm font-bold">Cupom ou código de afiliado<input value={ref} onChange={event=>setRef(event.target.value.toUpperCase())} maxLength={12} autoComplete="off" className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3" placeholder="Opcional"/><span className="mt-1 block text-xs font-normal text-muted">Identifica quem indicou seu restaurante. Se o afiliado tiver promoção, ela é aplicada ao criar a conta.</span></label>
           {summary&&<div role="status" className="rounded-2xl border border-action bg-peach p-4 text-sm"><p className="font-bold text-action">{summary.title}</p>{summary.lines.map(line=><p key={line} className="mt-1">{line}</p>)}</div>}
