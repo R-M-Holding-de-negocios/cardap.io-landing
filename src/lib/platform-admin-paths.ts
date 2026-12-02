@@ -4,9 +4,9 @@ export function platformAdminPathAllowed(method:string,path:string[]){
  if(method==='GET')return ['session','overview','attention','asaas-events','health','metrics','restaurants','affiliates','payouts','support','audit'].includes(key)
   || path.length===2&&['restaurants','affiliates','support','payouts'].includes(path[0])
   || path.length===3&&path[0]==='affiliates'&&['pix-key','commissions','payouts'].includes(path[2])
-  || path.length===3&&path[0]==='restaurants'&&['billing','billing-events','users'].includes(path[2]);
+  || path.length===3&&path[0]==='restaurants'&&['billing','billing-events','users','erasure'].includes(path[2]);
  if(method==='POST')return ['login','logout','setup','setup/confirm'].includes(key)
-  || path.length===3&&path[0]==='restaurants'&&['suspend','resume','billing-retry','billing-check','billing-release','management-enable','management-disable','online-enable','online-disable'].includes(path[2])
+  || path.length===3&&path[0]==='restaurants'&&['suspend','resume','billing-retry','billing-check','billing-release','management-enable','management-disable','online-enable','online-disable','erasure-hold','erasure-release'].includes(path[2])
   || path.length===3&&path[0]==='affiliates'&&['approve','reject','suspend','resume','payouts','reset','promotion'].includes(path[2])
   || path.length===3&&path[0]==='payouts'&&['paid','cancel'].includes(path[2])
   || path.length===3&&path[0]==='support'&&['assign','note','close','reopen'].includes(path[2])
