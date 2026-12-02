@@ -124,7 +124,7 @@ export default function ParceirosPage() {
               </div>
               <h3 className="text-xl font-black text-muted">Acompanhamento das comissões</h3>
               <p className="text-sm text-muted leading-relaxed">
-                As comissões registradas aparecem no portal após a confirmação do pagamento. Os repasses dependem de validação operacional das condições do programa: dois restaurantes distintos aprovados e pagos e 7 dias de conferência para cada comissão. O cancelamento nos primeiros 7 dias elimina a comissão daquele pagamento, mesmo sem reembolso ao restaurante.
+                As comissões registradas aparecem no portal após a confirmação do pagamento. As comissões fecham por mês: o que os seus restaurantes pagaram em um mês é repassado em um único Pix no dia 10 do mês seguinte, sem valor mínimo. Antes do primeiro repasse é preciso ter dois restaurantes distintos aprovados e pagando. O cancelamento nos primeiros 7 dias elimina a comissão daquele pagamento, mesmo sem reembolso ao restaurante; devolução ou contestação posterior é descontada do fechamento seguinte.
               </p>
             </div>
 
@@ -154,7 +154,7 @@ export default function ParceirosPage() {
                 <p className="text-sm text-muted">
                   Arraste para simular o número de restaurantes da sua região usando o Cardap.io.
                 </p>
-                <p className="text-sm text-muted">Exemplo com plano Pro de R$ 149 por mês. A simulação usa 20% do preço antes das taxas; a comissão real usa o valor líquido recebido e pode ser menor. O repasse exige dois restaurantes válidos e ocorre após 7 dias de conferência de cada pagamento.</p>
+                <p className="text-sm text-muted">Exemplo com plano Pro de R$ 149 por mês. A simulação usa 20% do preço antes das taxas; a comissão real usa o valor líquido recebido e pode ser menor. O repasse exige dois restaurantes válidos e sai no dia 10 do mês seguinte ao pagamento.</p>
               </div>
 
               {/* Slider */}

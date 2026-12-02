@@ -12,7 +12,7 @@ import AffiliateLedger from '@/components/partner/AffiliateLedger';
 import PayoutEligibilityNotice from '@/components/partner/PayoutEligibilityNotice';
 
 type Restaurant={name:string;status:string;referredAt:string;earningsCents:number};
-type Dashboard={code:string;restaurantCount:number;linkVisits:number;trialCount:number;activeSubscriptionCount:number;earningsCents:number;balanceCents:number;availableCents:number;paidCents:number;qualifiedRestaurantCount:number;minimumRestaurantCount:number;restaurants:Restaurant[];promotion?:SignupPromotion|null};
+type Dashboard={code:string;restaurantCount:number;linkVisits:number;trialCount:number;activeSubscriptionCount:number;earningsCents:number;balanceCents:number;availableCents:number;paidCents:number;pendingCycleCents?:number;pendingDeductionCents?:number;nextPayoutAt?:string|null;qualifiedRestaurantCount:number;minimumRestaurantCount:number;restaurants:Restaurant[];promotion?:SignupPromotion|null};
 const money=(cents:number)=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
 
 export default function PartnerPortalPage(){
@@ -30,7 +30,7 @@ export default function PartnerPortalPage(){
    <PartnerPromotion promotion={dashboard.promotion??null}/>
    <section className="rounded-3xl bg-white border border-outline p-6"><h2 className="text-sm font-bold text-muted">Restaurantes indicados</h2><p className="text-3xl font-black">{dashboard.restaurantCount}</p></section>
    <PartnerFinancialSummary earningsCents={dashboard.earningsCents} balanceCents={dashboard.balanceCents} availableCents={dashboard.availableCents} paidCents={dashboard.paidCents}/>
-   <PayoutEligibilityNotice qualifiedRestaurantCount={dashboard.qualifiedRestaurantCount} minimumRestaurantCount={dashboard.minimumRestaurantCount}/>
+   <PayoutEligibilityNotice qualifiedRestaurantCount={dashboard.qualifiedRestaurantCount} minimumRestaurantCount={dashboard.minimumRestaurantCount} pendingCycleCents={dashboard.pendingCycleCents} pendingDeductionCents={dashboard.pendingDeductionCents} nextPayoutAt={dashboard.nextPayoutAt}/>
    <PartnerTrafficSummary linkVisits={dashboard.linkVisits} trialCount={dashboard.trialCount} activeSubscriptionCount={dashboard.activeSubscriptionCount}/>
    <AffiliateLedger/>
    <section className="rounded-3xl bg-white border border-outline p-6"><h2 className="font-black text-muted mb-4">Restaurantes</h2>{dashboard.restaurants.length===0?<p className="text-sm text-muted">Nenhum restaurante indicado ainda.</p>:<div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="p-2">Restaurante</th><th className="p-2">Cadastro</th><th className="p-2">Situação</th><th className="p-2">Comissões</th></tr></thead><tbody>{dashboard.restaurants.map((restaurant,index)=><tr key={`${restaurant.name}-${index}`}><td className="p-2">{restaurant.name}</td><td className="p-2">{new Date(restaurant.referredAt).toLocaleDateString('pt-BR')}</td><td className="p-2">{restaurant.status}</td><td className="p-2">{money(restaurant.earningsCents)}</td></tr>)}</tbody></table></div>}</section>
