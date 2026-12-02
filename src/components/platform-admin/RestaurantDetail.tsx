@@ -7,6 +7,7 @@ import { OwnerContact, type RestaurantRow } from '@/components/platform-admin/Re
 import { ATTENTION_CODES, ATTENTION_LABELS } from '@/lib/platform-admin-attention';
 import RestaurantPromotion from './RestaurantPromotion';
 import RestaurantAccessReset from './RestaurantAccessReset';
+import RestaurantErasure from './RestaurantErasure';
 import RestaurantManagementAccess, { RestaurantOnlineAccess } from './RestaurantManagementAccess';
 
 type Page<T> = { items: T[]; nextCursor: string | null };
@@ -75,6 +76,7 @@ export default function RestaurantDetail({ id }: { id: string }) {
     {marks.map(code => <p key={code} role="note" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900"><strong>{ATTENTION_LABELS[code].label}.</strong> {ATTENTION_LABELS[code].help}</p>)}
     {restaurant && <RestaurantPromotion promotion={restaurant.promotion ?? null} />}
     {restaurant && <RestaurantUsage usage={restaurant.usage} />}
+    {restaurant && <RestaurantErasure id={id} />}
     {restaurant && <RestaurantAccessReset id={id} suspended={restaurant.accessStatus === 'suspended'} />}
     {restaurant && <RestaurantManagementAccess id={id} management={restaurant.management} />}
     {restaurant && <RestaurantOnlineAccess id={id} online={restaurant.online} />}

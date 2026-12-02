@@ -2,7 +2,7 @@
 // português para os códigos da API, datas e os filtros. Pedido do João em 01/12/2026.
 
 export const SUBSCRIPTION_LABELS: Record<string, string> = {
-  active: 'Ativa', pending_payment: 'Aguardando pagamento', overdue: 'Em atraso', canceled: 'Cancelada', refunded: 'Estornada', trialing: 'Em teste grátis',
+  active: 'Ativa', pending_payment: 'Aguardando pagamento', overdue: 'Em atraso', canceled: 'Cancelada', refunded: 'Estornada', trialing: 'Em teste grátis', erased: 'Dados apagados',
 };
 export const PLAN_LABELS: Record<string, string> = {
   basic: 'Básico', basic_v1: 'Básico', essential: 'Essencial', essential_v2: 'Essencial', pro: 'Pro', pro_v2: 'Pro',

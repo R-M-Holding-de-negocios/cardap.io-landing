@@ -20,6 +20,7 @@ export const ENTITY_LABELS: Record<string, string> = {
 const AUDIT_ACTIONS: Record<string, string> = {
   billing_retry: 'Tentou a cobrança de novo', billing_checked: 'Conferiu a cobrança no Asaas', billing_released_manually: 'Liberou o acesso manualmente',
   'restaurant.management_enable': 'Ligou a Gestão', 'restaurant.management_disable': 'Desligou a Gestão',
+  'restaurant.erasure_hold': 'Segurou a exclusão dos dados', 'restaurant.erasure_release': 'Soltou a exclusão dos dados',
   'restaurant.online_enable': 'Ligou o cardápio online', 'restaurant.online_disable': 'Desligou o cardápio online',
   affiliate_promotion_set: 'Mudou a promoção do afiliado', affiliate_password_reset_issued: 'Gerou link de nova senha', affiliate_password_reset_used: 'Afiliado usou o link de nova senha',
   pix_key_viewed: 'Viu a chave Pix', payout_approved: 'Aprovou repasse', payout_paid: 'Registrou Pix pago', payout_canceled: 'Cancelou repasse',
