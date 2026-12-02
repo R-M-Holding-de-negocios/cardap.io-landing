@@ -2,6 +2,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import PayoutTable,{type PayoutRow} from '@/components/platform-admin/PayoutTable';
 import PayoutDueTable,{type PayoutDueRow} from '@/components/platform-admin/PayoutDueTable';
+import { PERIOD_OPTIONS, listQuery } from '@/lib/platform-admin-lists';
+
+// F3-T32 (pedido do João em 01/12/2026): filtro por situação e período, sem a tela piscar.
+const field='mt-1 block min-h-11 w-full rounded-xl border border-outline bg-white px-3';
 
 type Target={id:string;action:'paid'|'cancel'};
 export default function AdminPayouts(){
@@ -10,20 +14,21 @@ export default function AdminPayouts(){
  const [cursor,setCursor]=useState(''),[nextCursor,setNextCursor]=useState<string|null>(null);
  const [dueCursor,setDueCursor]=useState(''),[nextDueCursor,setNextDueCursor]=useState<string|null>(null);
  const [target,setTarget]=useState<Target|null>(null),[reference,setReference]=useState(''),[reason,setReason]=useState('');
+ const [status,setStatus]=useState(''),[period,setPeriod]=useState(''),[loaded,setLoaded]=useState(false);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const load=useCallback(async()=>{
   setLoading(true);setError('');
   try{
-   const params=new URLSearchParams({limit:'20',...(cursor?{cursor}:{})});
+   const payoutsUrl=listQuery('payouts',{status,period,cursor});
    const dueParams=new URLSearchParams({limit:'20',...(dueCursor?{cursor:dueCursor}:{})});
-   const [response,dueResponse]=await Promise.all([fetch(`/api/platform-admin/payouts?${params}`,{cache:'no-store'}),fetch(`/api/platform-admin/payouts/due?${dueParams}`,{cache:'no-store'})]);
+   const [response,dueResponse]=await Promise.all([fetch(payoutsUrl,{cache:'no-store'}),fetch(`/api/platform-admin/payouts/due?${dueParams}`,{cache:'no-store'})]);
    if(!response.ok||!dueResponse.ok)throw Error();
    const data=await response.json() as {items:PayoutRow[];nextCursor:string|null};
    const dueData=await dueResponse.json() as {items:PayoutDueRow[];nextCursor:string|null};
    setItems(data.items);setNextCursor(data.nextCursor);
-   setDueItems(dueData.items);setNextDueCursor(dueData.nextCursor);
+   setDueItems(dueData.items);setNextDueCursor(dueData.nextCursor);setLoaded(true);
   }catch{setError('Não foi possível carregar os repasses.')}finally{setLoading(false)}
- },[cursor,dueCursor]);
+ },[cursor,dueCursor,status,period]);
  useEffect(()=>{void load()},[load]);
  async function save(event:React.FormEvent){
   event.preventDefault();if(!target)return;
@@ -40,9 +45,10 @@ export default function AdminPayouts(){
  return <section className="space-y-5">
   <div><h1 className="text-3xl font-black">Repasses</h1><p className="text-muted">Acompanhe valores aprovados e registre o Pix depois de executá-lo fora do site.</p></div>
   {error&&<p role="alert" className="text-red-700">{error}</p>}
-  <div className="space-y-3"><h2 className="text-xl font-black">Valores liberados para conferência</h2><p className="text-sm text-muted">Confira a indicação e faça o Pix no prazo. A liberação ocorre após 7 dias; esta lista não envia dinheiro.</p>{loading?<p>Carregando valores liberados…</p>:<PayoutDueTable items={dueItems}/>}<div className="flex gap-3"><button type="button" disabled={!dueCursor} onClick={()=>setDueCursor('')} className="min-h-11 rounded-full border border-outline px-4 disabled:opacity-50">Início</button><button type="button" disabled={!nextDueCursor} onClick={()=>setDueCursor(nextDueCursor||'')} className="min-h-11 rounded-full border border-outline px-4 disabled:opacity-50">Próxima página</button></div></div>
+  <div className="space-y-3"><h2 className="text-xl font-black">Valores liberados para conferência</h2><p className="text-sm text-muted">Confira a indicação e faça o Pix no prazo. A liberação ocorre após 7 dias; esta lista não envia dinheiro.</p>{!loaded&&loading?<p>Carregando valores liberados…</p>:<div aria-busy={loading} className={loading?'opacity-60 transition-opacity':'transition-opacity'}><PayoutDueTable items={dueItems}/></div>}<div className="flex gap-3"><button type="button" disabled={!dueCursor} onClick={()=>setDueCursor('')} className="min-h-11 rounded-full border border-outline px-4 disabled:opacity-50">Início</button><button type="button" disabled={!nextDueCursor} onClick={()=>setDueCursor(nextDueCursor||'')} className="min-h-11 rounded-full border border-outline px-4 disabled:opacity-50">Próxima página</button></div></div>
   <h2 className="text-xl font-black">Repasses aprovados e pagos</h2>
-  {loading?<p>Carregando repasses…</p>:<PayoutTable items={items} onSelect={id=>setTarget({id,action:'paid'})} onCancel={id=>setTarget({id,action:'cancel'})}/>}
+  <div className="grid items-end gap-3 rounded-2xl border border-outline bg-white p-4 sm:grid-cols-3"><label className="block text-sm font-bold">Aprovado em<select value={period} onChange={e=>{setPeriod(e.target.value);setCursor('')}} className={field}>{PERIOD_OPTIONS.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label><label className="block text-sm font-bold">Situação<select value={status} onChange={e=>{setStatus(e.target.value);setCursor('')}} className={field}><option value="">Todas</option><option value="approved">Aprovado, falta o Pix</option><option value="paid">Pago</option><option value="canceled">Cancelado</option></select></label><p role="status" aria-live="polite" className="text-sm text-muted">{loading?'Atualizando…':''}{(status||period)&&!loading&&<button type="button" onClick={()=>{setStatus('');setPeriod('');setCursor('')}} className="font-bold text-action underline">Limpar filtros</button>}</p></div>
+  {!loaded&&loading?<p>Carregando repasses…</p>:<div aria-busy={loading} className={loading?'opacity-60 transition-opacity':'transition-opacity'}><PayoutTable items={items} onSelect={id=>setTarget({id,action:'paid'})} onCancel={id=>setTarget({id,action:'cancel'})}/></div>}
   <div className="flex gap-3"><button type="button" disabled={!cursor} onClick={()=>setCursor('')} className="min-h-11 rounded-full border border-outline px-4 disabled:opacity-50">Início</button><button type="button" disabled={!nextCursor} onClick={()=>setCursor(nextCursor||'')} className="min-h-11 rounded-full border border-outline px-4 disabled:opacity-50">Próxima página</button></div>
   {target&&<div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4"><form onSubmit={save} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 text-ink">
    <h2 className="text-xl font-black">{title}</h2>

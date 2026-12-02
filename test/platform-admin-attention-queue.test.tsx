@@ -64,6 +64,8 @@ describe('fila de atenção', () => {
   });
 
   it('a visão geral consulta a fila', () => {
-    expect(readFileSync('src/app/admin/(panel)/page.tsx', 'utf8')).toContain('/api/platform-admin/attention');
+    // Desde a F3-T32 os três blocos são lidos juntos em src/lib/platform-admin-overview.ts.
+    expect(readFileSync('src/app/admin/(panel)/page.tsx', 'utf8')).toContain('loadOverviewPanel');
+    expect(readFileSync('src/lib/platform-admin-overview.ts', 'utf8')).toContain('/api/platform-admin/attention');
   });
 });

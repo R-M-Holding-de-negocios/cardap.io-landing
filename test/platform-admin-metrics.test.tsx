@@ -37,7 +37,8 @@ describe('indicadores de receita no painel', () => {
 
   it('a visão geral consulta a rota e mostra o bloco', () => {
     const page = readFileSync('src/app/admin/(panel)/page.tsx', 'utf8');
-    expect(page).toContain('/api/platform-admin/metrics');
+    // Desde a F3-T32 os três blocos são lidos juntos em src/lib/platform-admin-overview.ts.
+    expect(readFileSync('src/lib/platform-admin-overview.ts', 'utf8')).toContain('/api/platform-admin/metrics');
     expect(page).toContain('<RevenueMetrics data={metrics}');
   });
 });
