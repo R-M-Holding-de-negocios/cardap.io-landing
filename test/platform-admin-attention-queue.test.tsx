@@ -39,7 +39,7 @@ describe('fila de atenção', () => {
     expect(html).toContain('href="/admin/support"');
     expect(html).toContain('href="/admin/payouts"');
     // Condição zerada não aparece.
-    expect(html).not.toContain('Inadimplente');
+    expect(html).not.toContain('Em atraso');
     expect(html).not.toContain('Sem assinatura no Asaas');
   });
 
@@ -47,7 +47,7 @@ describe('fila de atenção', () => {
     const html = renderToStaticMarkup(<RestaurantTable items={[row({ attention: ['charge_failed', 'stalled_signup'] }), row({ id: 'b' })]} onAction={() => {}} />);
     expect(html.split('Cobrança não criada')).toHaveLength(2);
     expect(html.split('Cadastro parado')).toHaveLength(2);
-    expect(html).not.toContain('Inadimplente');
+    expect(html).not.toContain('Em atraso');
   });
 
   it('o site repassa a consulta da fila e recusa caminhos vizinhos', () => {

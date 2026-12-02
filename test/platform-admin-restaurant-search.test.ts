@@ -10,7 +10,7 @@ describe('lista de restaurantes: busca e filtros', () => {
     expect(source).toContain('Nome, identificação ou e-mail do dono');
   });
   it('oferece o filtro por estado da assinatura e o envia à API como status', () => {
-    for (const text of ['Aguardando pagamento', 'Inadimplente', 'Cancelada', 'value="pending_payment"', 'value="overdue"', 'value="canceled"']) expect(source).toContain(text);
+    for (const text of ['Aguardando pagamento', 'Em atraso', 'Cancelada', 'value="pending_payment"', 'value="overdue"', 'value="canceled"']) expect(source).toContain(text);
     // A consulta é montada em src/lib/platform-admin-restaurants.ts desde a F3-T32.
     expect(source).toContain('restaurantsQuery({query,attention,status,access,period,sort,cursor})');
   });

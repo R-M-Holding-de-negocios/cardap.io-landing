@@ -2,7 +2,7 @@
 // (worker/src/billing.ts no repositório do sistema).
 
 export const CONTRACT_STATUS_LABELS: Record<string, string> = {
-  creating: 'Criando cobrança', pending: 'Aguardando pagamento', active: 'Ativo', overdue: 'Inadimplente',
+  creating: 'Criando cobrança', pending: 'Aguardando pagamento', active: 'Ativo', overdue: 'Em atraso',
   canceled: 'Cancelado', refunded: 'Estornado', setup_failed: 'Cobrança não criada',
 };
 export const PAYMENT_METHOD_LABELS: Record<string, string> = { PIX: 'Pix', BOLETO: 'Boleto', CREDIT_CARD: 'Cartão de crédito' };

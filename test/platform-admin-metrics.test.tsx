@@ -19,7 +19,7 @@ describe('indicadores de receita no painel', () => {
 
   it('mostra cada número com o valor em reais formatado', () => {
     const html = renderToStaticMarkup(<RevenueMetrics data={data} />);
-    for (const text of ['Contas ativas', 'Aguardando pagamento', 'Inadimplentes', 'Canceladas', 'Receita mensal contratada', 'Novas contas', 'Cancelamentos']) expect(html).toContain(text);
+    for (const text of ['Contas ativas', 'Aguardando pagamento', 'Em atraso', 'Canceladas', 'Receita mensal contratada', 'Novas contas', 'Cancelamentos']) expect(html).toContain(text);
     expect(html.replace(/ /g, ' ')).toContain('R$ 828,00');
     expect(html).toContain('4 em 7 dias');
     expect(html).toContain('9 em 30 dias');

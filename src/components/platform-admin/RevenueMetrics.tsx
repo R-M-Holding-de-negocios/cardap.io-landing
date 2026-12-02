@@ -14,7 +14,7 @@ export default function RevenueMetrics({ data }: { data: RevenueMetricsData }) {
     ['Contas ativas', String(data.accounts.active), 'Restaurantes com a conta liberada (pagamento confirmado).'],
     ['Em teste grátis', String(data.accounts.trialing ?? 0), 'Restaurantes no teste grátis da promoção de um afiliado. Ainda não pagam e não entram na receita.'],
     ['Aguardando pagamento', String(data.accounts.pendingPayment), 'Restaurantes cadastrados que ainda não tiveram o pagamento confirmado. Não inclui os cancelados.'],
-    ['Inadimplentes', String(data.accounts.overdue), 'Restaurantes com cobrança vencida e não paga.'],
+    ['Em atraso', String(data.accounts.overdue), 'Restaurantes com cobrança vencida e não paga.'],
     ['Canceladas', String(data.accounts.canceled), 'Restaurantes sem conta ativa cujo contrato mais recente está cancelado.'],
     ['Receita mensal contratada', money(data.contractedMonthlyCents), 'Soma do valor vigente dos contratos ativos, um por restaurante, com o desconto da promoção enquanto ele durar. Não é dinheiro recebido: é o valor contratado, antes das taxas do Asaas.'],
     ['Novas contas', period(data.activated), 'Contratos que tiveram o primeiro pagamento confirmado no período. Renovação não conta. Pagamentos anteriores a 25/11/2026 não entram.'],
