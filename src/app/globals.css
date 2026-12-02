@@ -422,6 +422,14 @@ html[data-theme="dark"] .home-theme {
   --theme-outline: #75695f;
   --theme-card-shadow: 5px 5px 0 #3b2a1e;
 }
+/* F3-T33: no tema escuro da landing, `bg-white` é branco de verdade e só tinha regra dentro de
+   #simulador e #planos, o que deixava seções inteiras brancas no meio da página escura. Esta regra
+   vale para a página toda; as de id abaixo são mais específicas e continuam vencendo. */
+.home-theme[data-landing-theme="dark"] :is(.bg-white, .bg-white\/70, .bg-white\/80, .bg-white\/90, .bg-white\/95) {
+  background-color: var(--theme-surface);
+  color: var(--theme-ink);
+  border-color: var(--theme-outline);
+}
 .home-theme[data-landing-theme="dark"] #simulador :is(.bg-white, .bg-white\/70, .bg-white\/80) {
   background-color: var(--theme-surface);
   color: var(--theme-ink);
