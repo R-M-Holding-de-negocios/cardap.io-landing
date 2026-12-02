@@ -10,7 +10,7 @@ const BANNED = ['PENDENTE', 'PREENCHER', 'A CONFERIR', 'F3-T', 'Minuta redigida'
 const TERMS_VERSION = 'Versão 0.5, de 01/12/2026';
 const pages = [
   { name: 'privacidade', route: 'politica-de-privacidade', html: renderToStaticMarkup(<PrivacyPage />), sections: 13,
-    has: ['CNPJ 57.365.327/0001-84', 'contato@mycardap.io', 'conta de cliente do cardap.io', 'Entrar com Google', 'BrasilAPI', 'exclui a conta em &quot;Minha conta&quot;', '2A. Se você faz um pedido pelo cardápio online'] },
+    has: ['CNPJ 57.365.327/0001-84', 'contato@mycardap.io', 'conta de cliente do cardap.io', 'Entrar com Google', 'BrasilAPI', 'exclui a conta em &quot;Minha conta&quot;', '2A. Se você faz um pedido pelo cardápio online', 'Nome, CPF ou CNPJ, e-mail, WhatsApp'] },
   { name: 'cookies', route: 'politica-de-cookies', html: renderToStaticMarkup(<CookiesPage />), sections: 6,
     has: ['__Host-cardapio_customer', '__Host-cardapio_google', 'cardapio-online:retomar', 'Hoje não há nenhum.', 'contato@mycardap.io'] },
   { name: 'termos', route: 'termos-de-uso', html: renderToStaticMarkup(<TermsPage />), sections: 14,
@@ -19,7 +19,7 @@ const pages = [
 
 describe.each(pages)('página legal: $name', ({ name, route, html, sections, has }) => {
   it('traz a versão e o conteúdo da minuta', () => {
-    expect(html).toContain(name === 'cookies' ? 'Versão 0.4, de 01/12/2026' : TERMS_VERSION);
+    expect(html).toContain(name === 'cookies' ? 'Versão 0.4, de 01/12/2026' : name === 'privacidade' ? 'Versão 0.6, de 02/12/2026' : TERMS_VERSION);
     for (const text of has) expect(html, text).toContain(text);
     expect(html.match(/<h2/g)!.length).toBe(sections);
   });

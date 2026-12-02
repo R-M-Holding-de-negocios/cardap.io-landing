@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import PartnerApplicationConfirmation from '@/components/public/PartnerApplicationConfirmation';
+import { cpfCnpjProblem } from '@/lib/cpf-cnpj';
 
 export default function ParceirosPage() {
   const [restaurantsReferred, setRestaurantsReferred] = useState(15);
@@ -28,6 +29,8 @@ export default function ParceirosPage() {
 
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
+  const [formDocument, setFormDocument] = useState('');
+  const [documentError, setDocumentError] = useState<string | undefined>(undefined);
   const [formPix, setFormPix] = useState('');
   const [formWhatsapp, setFormWhatsapp] = useState('');
   const [formPassword, setFormPassword] = useState('');
@@ -39,6 +42,10 @@ export default function ParceirosPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // CPF ou CNPJ (F3-T30): confere no navegador antes de enviar; o servidor confere de novo.
+    const problem = cpfCnpjProblem(formDocument);
+    setDocumentError(problem || undefined);
+    if (problem) return;
     setSubmitting(true);
     setApplicationError(null);
     try {
@@ -48,6 +55,7 @@ export default function ParceirosPage() {
         body: JSON.stringify({
           fullName: formName,
           email: formEmail,
+          document: formDocument,
           pixKey: formPix,
           whatsapp: formWhatsapp,
           password: formPassword,
@@ -57,6 +65,8 @@ export default function ParceirosPage() {
       const data = await res.json();
       setTermsError(data.field === 'acceptTerms' && typeof data.error === 'string' ? data.error : undefined);
       if (data.field === 'acceptTerms') return;
+      setDocumentError(data.field === 'document' && typeof data.error === 'string' ? data.error : undefined);
+      if (data.field === 'document') return;
       if (res.ok && data.success && data.status === 'pending' && typeof data.applicationId === 'string') setApplicationId(data.applicationId);
       else setApplicationError(data.error || 'Não foi possível registrar a candidatura. Tente novamente.');
     } catch (err) {
@@ -213,6 +223,26 @@ export default function ParceirosPage() {
                     className="w-full px-4 py-2.5 rounded-xl border border-outline text-sm text-muted focus:outline-none focus:border-brand-500"
                     required
                   />
+                </div>
+
+                <div>
+                  <label htmlFor="partner-document" className="text-sm font-bold text-muted block mb-1">CPF ou CNPJ</label>
+                  <input
+                    id="partner-document"
+                    name="document"
+                    type="text"
+                    inputMode="text"
+                    autoComplete="off"
+                    maxLength={18}
+                    value={formDocument}
+                    onChange={(e) => { setFormDocument(e.target.value); setDocumentError(undefined); }}
+                    placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                    aria-invalid={documentError ? true : undefined}
+                    aria-describedby={documentError ? 'partner-document-error' : undefined}
+                    className="w-full px-4 py-2.5 rounded-xl border border-outline text-sm text-muted focus:outline-none focus:border-brand-500"
+                    required
+                  />
+                  {documentError && <p id="partner-document-error" role="alert" className="mt-1 text-sm font-bold text-red-700">{documentError}</p>}
                 </div>
 
                 <div>

@@ -14,7 +14,6 @@ const DOCS = [
   {
     file: 'politica-de-privacidade.md', route: 'politica-de-privacidade', title: 'Política de Privacidade', component: 'PrivacyPage', first: '## 1. Quem é responsável', sections: 13,
     swaps: [
-      ['| Nome, CNPJ, e-mail, WhatsApp | Analisar a candidatura e falar com você **(CNPJ depende da F3-T30)** |', '| Nome, e-mail, WhatsApp e o que você informar na candidatura | Analisar a candidatura e falar com você |'],
       [' **[PENDENTE — revisão\njurídica: país de tratamento e garantia usada para cada um, conforme os termos de cada fornecedor.]**', ''],
       ['Os prazos abaixo são aplicados por uma rotina automática do sistema. **(depende da F3-T29, segunda\nparte, nas linhas que não dizem "Já é automático"; todos os prazos foram confirmados pelo João em 01/12/2026)**',
        'Estes são os prazos que adotamos. A exclusão já é automática nas linhas que dizem isso; nas demais, a\nrotina automática está em implantação.'],
