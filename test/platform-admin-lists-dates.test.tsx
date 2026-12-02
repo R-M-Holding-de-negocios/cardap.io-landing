@@ -40,7 +40,7 @@ describe('tabelas com datas', () => {
     for (const text of ['Aberto em', 'Última movimentação', 'há 10 dias', 'ontem', 'Sem ação ainda']) expect(html, text).toContain(text);
   });
   it('repasses mostram o mês, a aprovação e a data do pagamento', () => {
-    const html = renderToStaticMarkup(<PayoutTable onSelect={() => {}} onCancel={() => {}} items={[{ id: 'p1', affiliateId: 'a1', email: 'ana@example.com', amountCents: 1500, period: '2026-11', status: 'paid', approvedAt: '2026-11-20T12:00:00.000Z', paidAt: '2026-11-22T12:00:00.000Z', reference: 'comprovante' }]} />);
+    const html = renderToStaticMarkup(<PayoutTable onSelect={() => {}} onCancel={() => {}} onTransfer={() => {}} items={[{ id: 'p1', affiliateId: 'a1', email: 'ana@example.com', amountCents: 1500, period: '2026-11', status: 'paid', approvedAt: '2026-11-20T12:00:00.000Z', paidAt: '2026-11-22T12:00:00.000Z', reference: 'comprovante' }]} />);
     for (const text of ['11/2026', 'Aprovado em', '20/11/2026', 'Pago', 'em 22/11/2026']) expect(html, text).toContain(text);
     expect(html).not.toContain('2026-11<');
   });
