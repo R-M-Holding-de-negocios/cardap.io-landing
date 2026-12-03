@@ -8,7 +8,7 @@ import PayoutTable, { type PayoutRow } from '@/components/platform-admin/PayoutT
 const row = (extra: Partial<PayoutRow> = {}): PayoutRow => ({
   id: 'payout-1', affiliateId: 'af-1', email: 'parceira@example.com', amountCents: 10_000,
   period: '2026-11', status: 'approved', approvedAt: '2026-12-01T12:00:00.000Z',
-  paidAt: null, canceledAt: null, reference: null, transferStatus: null, ...extra,
+  paidAt: null, canceledAt: null, reference: null, transferStatus: null, transferFailReason: null, ...extra,
 });
 const draw = (item: PayoutRow) =>
   renderToStaticMarkup(<PayoutTable items={[item]} onSelect={() => {}} onCancel={() => {}} onTransfer={() => {}} onCheck={() => {}} />);
@@ -36,6 +36,21 @@ describe('envio do repasse por Pix na tela do admin', () => {
   it('enquanto envia, diz que está enviando em vez de dar o erro por certo', () => {
     const html = draw(row({ transferStatus: 'requesting' }));
     expect(html).toContain('Enviando o Pix');
+  });
+
+  // 03/12: o motivo que o Asaas deu é gravado na linha, e sem isto na tela ninguém o lê.
+  it('mostra o motivo que o Asaas deu, em vez do texto fixo do estado', () => {
+    const html = draw(row({ transferStatus: 'failed', transferFailReason: 'Ocorreu um erro desconhecido' }));
+    expect(html).toContain('Ocorreu um erro desconhecido');
+    expect(html).not.toContain('A última tentativa falhou');
+  });
+
+  it('quando o Asaas ficou calado, não convida a reenviar na hora', () => {
+    const html = draw(row({ transferStatus: 'requesting', transferFailReason: 'O Asaas não respondeu a tempo e não deu para conferir se o Pix saiu. Tente conferir mais tarde.' }));
+    expect(html).toContain('não respondeu a tempo');
+    expect(html).not.toContain('Recarregue em instantes');
+    expect(html).toContain('Conferir no Asaas');
+    expect(html).not.toContain('Enviar Pix');
   });
 
   it('não oferece conferir no que já está resolvido', () => {
