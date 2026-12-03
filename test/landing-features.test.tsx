@@ -6,17 +6,25 @@ import { describe, expect, it } from 'vitest';
 const page = readFileSync('src/app/page.tsx', 'utf8');
 
 describe('funcionalidades anunciadas na página inicial', () => {
-  it('não anuncia estoque, fornecedores e compras como se já existissem', () => {
-    // Pelo ESCOPO 3.2, Gestão fica para depois e o Pro é "em breve" (F3-T3).
-    expect(page).toContain('COMING_SOON');
-    for (const item of ['Estoque', 'fornecedores', 'Compras']) {
-      expect(page.includes(item) ? page.indexOf('COMING_SOON') < page.indexOf(item) : true, `"${item}" aparece antes do bloco de em breve`).toBe(true);
+  // 03/12, decisão do João: o bloco "O que ainda não está no ar" saiu, porque o site só vai ao
+  // ar quando o Pro estiver pronto. A trava que fica, e que é a mesma de sempre: estoque,
+  // fornecedores, compras e cardápio online só podem aparecer dentro do cartão do Pro, que não é
+  // contratável — mostra "Em breve" e a lista de espera no lugar do botão.
+  it('só cita estoque, fornecedores, compras e cardápio online dentro do plano Pro', () => {
+    expect(page).not.toContain('COMING_SOON');
+    const inicioPro = page.indexOf("id: 'pro'"), fimPro = page.indexOf('].map((plan)');
+    expect(inicioPro, 'não achei o cartão do Pro').toBeGreaterThan(0);
+    const pro = page.slice(inicioPro, fimPro), resto = page.slice(0, inicioPro) + page.slice(fimPro);
+    for (const item of ['estoque', 'fornecedores', 'de compra', 'ardápio online']) {
+      expect(pro, `"${item}" devia estar no cartão do Pro`).toContain(item);
+      expect(resto, `"${item}" não pode aparecer fora do cartão do Pro`).not.toContain(item);
     }
+    expect(pro).toContain('comingSoon: true');
+    expect(page).toContain('<ProWaitlist />');
   });
 
-  it('não promete integração com iFood como recurso em validação', () => {
-    expect(page).not.toContain('Integração em validação');
-    expect(page).not.toContain('Integração iFood');
+  it('não promete integração com iFood', () => {
+    expect(page).not.toContain('iFood');
   });
 
   it('conta a diferença do produto: os 8 modelos e o carrinho por curtida', () => {

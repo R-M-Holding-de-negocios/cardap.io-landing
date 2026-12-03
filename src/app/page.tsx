@@ -14,15 +14,7 @@ import HeroShowcase from '@/components/public/HeroShowcase';
 import Appear from '@/components/public/Appear';
 import { LANDING_ICONS } from '@/lib/landing-assets';
 import { planSignupUrl, signupUrl, type PlanId } from '@/lib/product-url';
-import { Sparkles, ArrowRight, CheckCircle2, QrCode, Smartphone, Tv, HelpCircle, Utensils, ClipboardList, Users, PackageCheck, ShoppingBag, Heart, KeyRound, BarChart3, Truck, Clock } from 'lucide-react';
-
-// O que o ESCOPO (seção 3.2) deixou para depois. Fica em um bloco próprio, marcado como "em breve",
-// para a página não anunciar como recurso do plano que a pessoa contrata hoje.
-const COMING_SOON = [
-  { Icon: Truck, title: 'Cardápio online com entrega e retirada', text: 'Pedido pelo seu próprio cardápio na internet, com link de acompanhamento para o cliente. Entra no plano Pro.' },
-  { Icon: PackageCheck, title: 'Estoque, fornecedores e compras', text: 'Inventário, cadastro de fornecedores, pedidos de compra, recebimentos e devoluções. Entra no plano Pro.' },
-  { Icon: ShoppingBag, title: 'Pedidos do iFood no mesmo painel', text: 'Em validação com o iFood. Nenhuma data prometida: avisamos quando estiver liberado.' },
-];
+import { Sparkles, ArrowRight, CheckCircle2, QrCode, Smartphone, Tv, HelpCircle, Utensils, ClipboardList, Users, ShoppingBag, Heart, KeyRound, BarChart3, Clock } from 'lucide-react';
 
 // Os oito modelos e em que plano cada um entra. Nomes e descrições resumidos de
 // `frontend/src/lib/menu-templates.ts` no repositório do sistema: não inventar modelo nem plano.
@@ -201,27 +193,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 6. Em breve: o que o ESCOPO 3.2 deixou para depois, dito como tal */}
-        <section className="py-11 sm:py-14">
-          <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
-            <div className="mb-6 max-w-3xl">
-              <span className="mb-3 inline-block rounded-full border border-orange-200 bg-cream px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Em breve</span>
-              <h2 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">O que ainda não está no ar</h2>
-              <p className="mt-4 leading-relaxed text-muted">Preferimos dizer o que falta a vender o que não existe. Estes recursos estão em construção e <strong className="text-ink">não entram no Básico nem no Essencial de hoje</strong>.</p>
-            </div>
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-              {COMING_SOON.map(({ Icon, title, text }) => (
-                <article key={title} className="rounded-2xl border border-dashed border-orange-200 bg-cream/60 p-6">
-                  <div className="mb-3 flex items-center gap-2.5"><Icon className="h-5 w-5 shrink-0 text-action" aria-hidden="true" /><span className="rounded-full bg-peach px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-action">Em breve</span></div>
-                  <h3 className="text-base font-black text-ink">{title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 7. Prévia do sistema e demonstração */}
+        {/* 6. Prévia do sistema e demonstração */}
         <section id="sistema" className="border-y border-outline bg-cream py-16 sm:py-24">
           <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
             <div className="mx-auto mb-10 max-w-3xl text-center">
@@ -240,7 +212,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 8. Planos */}
+        {/* 7. Planos */}
         <section id="planos" className="mx-auto max-w-[1120px] px-5 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="mx-auto mb-12 max-w-3xl text-center">
             <span className="mb-3 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Planos</span>
@@ -323,7 +295,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 9. Programa de parceiros */}
+        {/* 8. Programa de parceiros */}
         <section className="border-y border-outline bg-white py-14 sm:py-20">
           <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-8 px-5 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:px-8">
             <div>
@@ -338,7 +310,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 10. Perguntas frequentes */}
+        {/* 9. Perguntas frequentes */}
         <section className="py-14 sm:py-20">
           <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
             <div className="mb-10 text-center">
@@ -355,7 +327,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 11. Encerramento */}
+        {/* 10. Encerramento */}
         <section className="relative overflow-hidden bg-peach py-16 text-center text-ink sm:py-20"><div className="pointer-events-none absolute -bottom-6 left-8 hidden select-none animate-float-slow lg:block" style={{ '--scenery-rot': '-10deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.chef.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="pointer-events-none absolute -top-4 right-10 hidden select-none animate-float-slow-delayed lg:block" style={{ '--scenery-rot': '12deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.menu.src} alt="" width={96} height={96} className="object-contain" /></div></div><Appear className="relative z-10 mx-auto max-w-4xl space-y-6 px-5 sm:px-6 lg:px-8"><h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Coloque o cardápio no celular das suas mesas</h2><p className="mx-auto max-w-2xl text-lg text-muted">Você cria o cardápio, imprime os QR Codes das mesas e começa a receber pedido pelo celular do cliente. A partir de R$ 59 por mês.</p><div className="pt-2"><Link href={signupUrl()} className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-black text-muted shadow-card transition-all hover:bg-cream"><Sparkles className="h-5 w-5 text-action" /><span>Criar conta e escolher plano</span><ArrowRight className="h-5 w-5" /></Link></div></Appear></section>
       </main>
       <Footer />
