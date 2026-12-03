@@ -39,6 +39,24 @@ describe('funcionalidades anunciadas na página inicial', () => {
     expect(page).toContain('CSV');
   });
 
+  // 03/12: os oito modelos ganharam uma amostra do estilo de cada um, desenhada em CSS. Ela é
+  // decoração: o nome, o plano e a descrição continuam sendo texto, e a amostra fica fora da
+  // leitura de quem usa leitor de tela.
+  it('mostra os oito modelos com nome, plano e uma amostra do estilo', () => {
+    const page = readFileSync('src/app/page.tsx', 'utf8');
+    for (const nome of ['Cinema', 'Imersivo', 'Editorial', 'Vitrine', 'Crush', 'Passarela', 'Conversas &amp; Status', 'Reels'])
+      expect(page, nome).toContain(nome);
+    expect(page).toContain('<MenuTemplateThumb');
+    expect(readFileSync('src/components/public/MenuTemplateThumb.tsx', 'utf8')).toContain('aria-hidden="true"');
+  });
+
+  it('não põe efeito no lugar de conteúdo: nada de texto girando nem brilho nos planos', () => {
+    const page = readFileSync('src/app/page.tsx', 'utf8');
+    expect(page).not.toContain('RotatingText');
+    expect(page).not.toContain('PixelCard');
+    expect(page).not.toContain('animate-float');
+  });
+
   it('os títulos principais têm mais contraste que o texto corrido', () => {
     // Antes, h1 e h2 usavam text-muted, a mesma cor do parágrafo.
     expect(page).not.toMatch(/<h1[^>]*text-muted/);

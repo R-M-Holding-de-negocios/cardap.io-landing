@@ -7,10 +7,9 @@ import Navbar from '@/components/public/Navbar';
 import Footer from '@/components/public/Footer';
 import LiveDemoSimulator from '@/components/public/LiveDemoSimulator';
 import ProductPreview from '@/components/public/ProductPreview';
-import RotatingText from '@/components/public/react-bits/RotatingText';
-import PixelCard from '@/components/public/react-bits/PixelCard';
 import LandingThemeProvider from '@/components/public/LandingThemeProvider';
 import ProWaitlist from '@/components/public/ProWaitlist';
+import MenuTemplateThumb from '@/components/public/MenuTemplateThumb';
 import { LANDING_ICONS } from '@/lib/landing-assets';
 import { planSignupUrl, signupUrl, type PlanId } from '@/lib/product-url';
 import { Sparkles, ArrowRight, CheckCircle2, QrCode, Smartphone, Tv, HelpCircle, Utensils, ClipboardList, Users, PackageCheck, ShoppingBag, Heart, KeyRound, BarChart3, Truck, Clock } from 'lucide-react';
@@ -26,14 +25,14 @@ const COMING_SOON = [
 // Os oito modelos e em que plano cada um entra. Nomes e descrições resumidos de
 // `frontend/src/lib/menu-templates.ts` no repositório do sistema: não inventar modelo nem plano.
 const MENU_TEMPLATES = [
-  { name: 'Cinema', plan: 'Básico', text: 'Preto e cobre, destaques em vídeo e fileiras de pôsteres por categoria.' },
-  { name: 'Imersivo', plan: 'Básico', text: 'Fotos e vídeos em destaque, com feed vertical e o catálogo completo.' },
-  { name: 'Editorial', plan: 'Básico', text: 'Duas colunas, fundo creme, títulos serifados e vídeo dos pratos.' },
-  { name: 'Vitrine', plan: 'Básico', text: 'Marfim e verde-oliva, com carrossel em vídeo e catálogo completo.' },
-  { name: 'Crush', plan: 'Essencial', text: 'Cartas sobrepostas em preto fosco, exploradas por gestos.' },
-  { name: 'Passarela', plan: 'Essencial', text: 'Branco, preto e vermelho, com busca e grade de fotos e vídeos.' },
-  { name: 'Conversas & Status', plan: 'Essencial', text: 'Categorias como conversas e produtos em mensagens, com destaques nos status.' },
-  { name: 'Reels', plan: 'Essencial', text: 'Vídeos em tela cheia: curtir o prato, ou tocar duas vezes, põe ele no carrinho.' },
+  { id: 'cinema', name: 'Cinema', plan: 'Básico', text: 'Preto e cobre, destaques em vídeo e fileiras de pôsteres por categoria.' },
+  { id: 'imersivo', name: 'Imersivo', plan: 'Básico', text: 'Fotos e vídeos em destaque, com feed vertical e o catálogo completo.' },
+  { id: 'editorial', name: 'Editorial', plan: 'Básico', text: 'Duas colunas, fundo creme, títulos serifados e vídeo dos pratos.' },
+  { id: 'vitrine', name: 'Vitrine', plan: 'Básico', text: 'Marfim e verde-oliva, com carrossel em vídeo e catálogo completo.' },
+  { id: 'crush', name: 'Crush', plan: 'Essencial', text: 'Cartas sobrepostas em preto fosco, exploradas por gestos.' },
+  { id: 'passarela', name: 'Passarela', plan: 'Essencial', text: 'Branco, preto e vermelho, com busca e grade de fotos e vídeos.' },
+  { id: 'conversas', name: 'Conversas & Status', plan: 'Essencial', text: 'Categorias como conversas e produtos em mensagens, com destaques nos status.' },
+  { id: 'reels', name: 'Reels', plan: 'Essencial', text: 'Vídeos em tela cheia: curtir o prato, ou tocar duas vezes, põe ele no carrinho.' },
 ];
 
 const faqs = [
@@ -55,10 +54,10 @@ export default function HomePage() {
         <section className="relative overflow-hidden border-b border-outline bg-cream py-12 sm:py-16 lg:py-20">
           <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-12 px-5 sm:px-6 lg:grid-cols-[1.02fr_.98fr] lg:px-8">
             <div className="relative z-10 max-w-2xl">
-              <div className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 text-sm font-bold text-action shadow-sm" role="img" aria-label="Cardápio digital, pedidos na mesa e atendimento do salão">
+              <p className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 text-xs font-bold leading-snug text-action shadow-sm sm:text-sm">
                 <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <RotatingText texts={['Cardápio digital', 'Pedidos na mesa', 'Atendimento do salão']} effect="slide" direction="up" rotationInterval={2600} splitBy="words" splitLevelClassName="overflow-hidden" mainClassName="text-action" aria-hidden="true" />
-              </div>
+                <span>Cardápio digital, pedidos na mesa e atendimento do salão</span>
+              </p>
               <h1 className="max-w-[760px] text-4xl font-black leading-[1.04] tracking-tight text-ink sm:text-6xl lg:text-7xl">O cliente pede do celular. O pedido chega <span className="rounded-sm bg-peach px-1 text-action">na hora</span>.</h1>
               <p className="mt-6 max-w-[610px] text-lg font-medium leading-relaxed text-muted sm:text-xl">Ele lê o QR Code da mesa, escolhe os pratos e envia. O pedido aparece no painel, no celular do garçom e na TV, junto com as chamadas de garçom e os pedidos de conta.</p>
               <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -70,8 +69,8 @@ export default function HomePage() {
 
             {/* Celular do cliente na mesa, com o cartão do pedido chegando para a equipe */}
             <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[520px]">
-              <Image src={LANDING_ICONS.dishPlate.src} alt="" width={200} height={200} aria-hidden="true" className="pointer-events-none absolute -left-6 -top-6 z-0 w-20 -rotate-12 object-contain opacity-70 drop-shadow-sm animate-float-slow sm:left-2 sm:top-0 sm:w-24" />
-              <Image src={LANDING_ICONS.drink.src} alt="" width={128} height={128} aria-hidden="true" className="pointer-events-none absolute -right-3 top-0 z-0 w-20 rotate-12 object-contain opacity-80 drop-shadow-sm animate-float-slow-delayed sm:w-24" />
+              <Image src={LANDING_ICONS.dishPlate.src} alt="" width={200} height={200} aria-hidden="true" className="pointer-events-none absolute -left-6 -top-6 z-0 w-20 -rotate-12 object-contain opacity-70 drop-shadow-sm sm:left-2 sm:top-0 sm:w-24" />
+              <Image src={LANDING_ICONS.drink.src} alt="" width={128} height={128} aria-hidden="true" className="pointer-events-none absolute -right-3 top-0 z-0 w-20 rotate-12 object-contain opacity-80 drop-shadow-sm sm:w-24" />
               <div className="relative z-10 mx-auto w-[262px] rounded-[2.4rem] border-[6px] border-ink bg-ink shadow-card sm:ml-auto sm:mr-0 sm:w-[290px]">
                 <div className="overflow-hidden rounded-[1.9rem] bg-cream">
                   <div className="flex items-center justify-between border-b border-outline bg-white px-3.5 py-2.5">
@@ -116,7 +115,7 @@ export default function HomePage() {
         </div>
 
         {/* 2. Como funciona */}
-        <section id="como-funciona" className="py-16 sm:py-24">
+        <section id="como-funciona" className="py-14 sm:py-20">
           <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
             <div className="mb-10 max-w-3xl">
               <span className="mb-3 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Como funciona</span>
@@ -139,7 +138,7 @@ export default function HomePage() {
         </section>
 
         {/* 3. Cardápio da mesa */}
-        <section className="border-y border-outline bg-white py-16 sm:py-24">
+        <section className="border-y border-outline bg-white py-20 sm:py-28">
           <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-start gap-10 px-5 pb-12 sm:px-6 lg:grid-cols-[1fr_.9fr] lg:gap-16 lg:px-8">
             <div>
               <span className="mb-3 inline-block rounded-full bg-cream px-3 py-1 text-sm font-bold uppercase tracking-wider text-muted">Cardápio da mesa</span>
@@ -156,11 +155,15 @@ export default function HomePage() {
           </div>
           <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
             <div className="border-t border-orange-200 pt-9">
-              <h3 className="mb-6 text-xl font-black text-ink">Os oito modelos</h3>
-              <div className="grid grid-cols-1 gap-x-7 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
-                {MENU_TEMPLATES.map(({ name, plan, text }) => (
-                  <article key={name} className="border-l-2 border-orange-200 pl-4">
-                    <div className="flex flex-wrap items-center gap-2">
+              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h3 className="text-xl font-black text-ink">Os oito modelos</h3>
+                <p className="text-sm text-muted">Amostra das cores e do arranjo de cada um. O cardápio é sempre o seu.</p>
+              </div>
+              <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
+                {MENU_TEMPLATES.map(({ id, name, plan, text }) => (
+                  <article key={name}>
+                    <MenuTemplateThumb id={id} className="shadow-card ring-1 ring-black/5" />
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
                       <h4 className="text-base font-black text-ink">{name}</h4>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${plan === 'Básico' ? 'bg-cream text-muted' : 'bg-peach text-action'}`}>{plan}</span>
                     </div>
@@ -199,7 +202,7 @@ export default function HomePage() {
         </section>
 
         {/* 5. Painel do restaurante */}
-        <section className="border-y border-outline bg-white py-16 sm:py-24">
+        <section className="border-y border-outline bg-white py-14 sm:py-20">
           <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
             <div className="mb-10 max-w-3xl">
               <span className="mb-3 inline-block rounded-full bg-cream px-3 py-1 text-sm font-bold uppercase tracking-wider text-muted">Painel do restaurante</span>
@@ -225,11 +228,11 @@ export default function HomePage() {
         </section>
 
         {/* 6. Em breve: o que o ESCOPO 3.2 deixou para depois, dito como tal */}
-        <section className="py-16 sm:py-24">
+        <section className="py-11 sm:py-14">
           <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
-            <div className="mb-9 max-w-3xl">
+            <div className="mb-6 max-w-3xl">
               <span className="mb-3 inline-block rounded-full border border-orange-200 bg-cream px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Em breve</span>
-              <h2 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">O que ainda não está no ar</h2>
+              <h2 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">O que ainda não está no ar</h2>
               <p className="mt-4 leading-relaxed text-muted">Preferimos dizer o que falta a vender o que não existe. Estes recursos estão em construção e <strong className="text-ink">não entram no Básico nem no Essencial de hoje</strong>.</p>
             </div>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -335,11 +338,12 @@ export default function HomePage() {
                 </div>
               </>;
 
-              const cardClass = `flex h-full w-full flex-col rounded-3xl border p-7 sm:p-8 ${plan.featured ? 'border-2 border-brand-500' : 'border-outline'}`;
+              const cardClass = `relative flex h-full w-full flex-col rounded-3xl p-7 sm:p-8 ${plan.featured ? 'border-2 border-action bg-peach shadow-card md:-translate-y-3' : 'border border-outline bg-white'}`;
               return (
-                <PixelCard key={plan.name} className={`h-full w-full ${plan.featured ? 'bg-peach' : 'bg-white'}`} style={{ width: '100%', height: '100%' }} theme="light" trigger="hover" origin="pointer" intro colors={['#ffedd5', '#fdba74', '#f97316']} glowColor="#f97316" opacity={0.32} speed={79} revealDuration={800} spotlight={0.16} glow={0.4} fade={0.55} gap={7} pixelSize={4} radius={24}>
-                  <article className={cardClass}>{cardContent}</article>
-                </PixelCard>
+                <article key={plan.name} className={cardClass}>
+                  {plan.featured && <span className="absolute -top-3 left-7 rounded-full bg-action px-3 py-1 text-[10px] font-black uppercase tracking-wider text-ink">Mais escolhido</span>}
+                  {cardContent}
+                </article>
               );
             })}
           </div>
@@ -361,7 +365,7 @@ export default function HomePage() {
         </section>
 
         {/* 10. Perguntas frequentes */}
-        <section className="py-16 sm:py-24">
+        <section className="py-14 sm:py-20">
           <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
             <div className="mb-10 text-center">
               <h2 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">Perguntas frequentes</h2>
@@ -378,7 +382,7 @@ export default function HomePage() {
         </section>
 
         {/* 11. Encerramento */}
-        <section className="relative overflow-hidden bg-peach py-16 text-center text-ink sm:py-20"><div className="pointer-events-none absolute -bottom-6 left-8 hidden select-none animate-float-slow lg:block" style={{ '--scenery-rot': '-10deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.chef.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="pointer-events-none absolute -top-4 right-10 hidden select-none animate-float-slow-delayed lg:block" style={{ '--scenery-rot': '12deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.menu.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="relative z-10 mx-auto max-w-4xl space-y-6 px-5 sm:px-6 lg:px-8"><h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Coloque o cardápio no celular das suas mesas</h2><p className="mx-auto max-w-2xl text-lg text-muted">Você cria o cardápio, imprime os QR Codes das mesas e começa a receber pedido pelo celular do cliente. A partir de R$ 59 por mês.</p><div className="pt-2"><Link href={signupUrl()} className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-black text-muted shadow-card transition-all hover:bg-cream"><Sparkles className="h-5 w-5 text-action" /><span>Criar conta e escolher plano</span><ArrowRight className="h-5 w-5" /></Link></div></div></section>
+        <section className="relative overflow-hidden bg-peach py-16 text-center text-ink sm:py-20"><div className="pointer-events-none absolute -bottom-6 left-8 hidden select-none lg:block" style={{ '--scenery-rot': '-10deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.chef.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="pointer-events-none absolute -top-4 right-10 hidden select-none lg:block" style={{ '--scenery-rot': '12deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.menu.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="relative z-10 mx-auto max-w-4xl space-y-6 px-5 sm:px-6 lg:px-8"><h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Coloque o cardápio no celular das suas mesas</h2><p className="mx-auto max-w-2xl text-lg text-muted">Você cria o cardápio, imprime os QR Codes das mesas e começa a receber pedido pelo celular do cliente. A partir de R$ 59 por mês.</p><div className="pt-2"><Link href={signupUrl()} className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-black text-muted shadow-card transition-all hover:bg-cream"><Sparkles className="h-5 w-5 text-action" /><span>Criar conta e escolher plano</span><ArrowRight className="h-5 w-5" /></Link></div></div></section>
       </main>
       <Footer />
     </LandingThemeProvider>
