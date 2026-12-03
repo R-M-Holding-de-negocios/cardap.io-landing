@@ -10,6 +10,8 @@ import ProductPreview from '@/components/public/ProductPreview';
 import LandingThemeProvider from '@/components/public/LandingThemeProvider';
 import ProWaitlist from '@/components/public/ProWaitlist';
 import MenuTemplateThumb from '@/components/public/MenuTemplateThumb';
+import HeroShowcase from '@/components/public/HeroShowcase';
+import Appear from '@/components/public/Appear';
 import { LANDING_ICONS } from '@/lib/landing-assets';
 import { planSignupUrl, signupUrl, type PlanId } from '@/lib/product-url';
 import { Sparkles, ArrowRight, CheckCircle2, QrCode, Smartphone, Tv, HelpCircle, Utensils, ClipboardList, Users, PackageCheck, ShoppingBag, Heart, KeyRound, BarChart3, Truck, Clock } from 'lucide-react';
@@ -51,52 +53,24 @@ export default function HomePage() {
       <main className="flex-1 relative">
 
         {/* 1. Abertura: o produto aparece aqui, não só na sexta seção */}
-        <section className="relative overflow-hidden border-b border-outline bg-cream py-12 sm:py-16 lg:py-20">
+        <section className="relative overflow-hidden border-b border-outline bg-cream py-14 sm:py-20 lg:py-24">
           <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-12 px-5 sm:px-6 lg:grid-cols-[1.02fr_.98fr] lg:px-8">
-            <div className="relative z-10 max-w-2xl">
+            <Appear className="relative z-10 max-w-2xl">
               <p className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 text-xs font-bold leading-snug text-action shadow-sm sm:text-sm">
                 <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Cardápio digital, pedidos na mesa e atendimento do salão</span>
               </p>
-              <h1 className="max-w-[760px] text-4xl font-black leading-[1.04] tracking-tight text-ink sm:text-6xl lg:text-7xl">O cliente pede do celular. O pedido chega <span className="rounded-sm bg-peach px-1 text-action">na hora</span>.</h1>
+              <h1 className="max-w-[760px] text-4xl font-black leading-[1.04] tracking-tight text-ink sm:text-6xl lg:text-7xl">O cliente pede do celular. O pedido chega <span className="hero-mark px-1 text-action">na hora<span aria-hidden="true" /></span>.</h1>
               <p className="mt-6 max-w-[610px] text-lg font-medium leading-relaxed text-muted sm:text-xl">Ele lê o QR Code da mesa, escolhe os pratos e envia. O pedido aparece no painel, no celular do garçom e na TV, junto com as chamadas de garçom e os pedidos de conta.</p>
               <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link href={signupUrl()} className="inline-flex min-h-12 w-full items-center justify-center gap-3 whitespace-nowrap rounded-full bg-action px-7 py-3.5 text-base font-extrabold text-ink shadow-card transition-all sm:w-auto"><Sparkles className="h-5 w-5 shrink-0" /><span>Criar meu cardápio</span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
                 <Link href="#como-funciona" className="hero-secondary inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-outline bg-white px-6 py-3 text-base font-bold text-muted transition-all hover:bg-peach sm:w-auto"><Smartphone className="h-5 w-5 shrink-0 text-action" /><span>Veja como funciona</span></Link>
               </div>
               <p className="mt-5 text-sm font-semibold text-muted">A partir de R$ 59 por mês. Sem taxa por pedido e sem comissão sobre a sua venda.</p>
-            </div>
+            </Appear>
 
-            {/* Celular do cliente na mesa, com o cartão do pedido chegando para a equipe */}
-            <div className="relative mx-auto w-full max-w-[300px] sm:max-w-[520px]">
-              <Image src={LANDING_ICONS.dishPlate.src} alt="" width={200} height={200} aria-hidden="true" className="pointer-events-none absolute -left-6 -top-6 z-0 w-20 -rotate-12 object-contain opacity-70 drop-shadow-sm sm:left-2 sm:top-0 sm:w-24" />
-              <Image src={LANDING_ICONS.drink.src} alt="" width={128} height={128} aria-hidden="true" className="pointer-events-none absolute -right-3 top-0 z-0 w-20 rotate-12 object-contain opacity-80 drop-shadow-sm sm:w-24" />
-              <div className="relative z-10 mx-auto w-[262px] rounded-[2.4rem] border-[6px] border-ink bg-ink shadow-card sm:ml-auto sm:mr-0 sm:w-[290px]">
-                <div className="overflow-hidden rounded-[1.9rem] bg-cream">
-                  <div className="flex items-center justify-between border-b border-outline bg-white px-3.5 py-2.5">
-                    <span className="text-xs font-black text-ink">Mesa 04</span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-peach px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-action">Modelo Reels</span>
-                  </div>
-                  <div className="relative h-[244px] w-full sm:h-[268px]">
-                    <Image src="/images/landing/burger-real.jpg" alt="Prato do cardápio digital apresentado em vídeo, com o botão de curtir" fill sizes="290px" priority className="object-cover" />
-                    <span className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 shadow-sm"><Heart className="h-5 w-5 text-action" aria-hidden="true" /></span>
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-3.5 pb-3 pt-10">
-                      <p className="text-base font-black leading-tight text-white">Burger da casa</p>
-                      <p className="mt-0.5 text-xs font-semibold text-white/85">Curta o prato para colocar no carrinho</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 border-t border-outline bg-white px-3.5 py-3">
-                    <span className="text-xs font-bold text-muted">Minha mesa</span>
-                    <span className="rounded-full bg-action px-3 py-1 text-xs font-black text-ink">2 itens</span>
-                  </div>
-                </div>
-              </div>
-              <div className="relative z-20 mt-5 w-full rounded-2xl border border-outline bg-white p-3.5 shadow-card sm:absolute sm:bottom-12 sm:left-0 sm:mt-0 sm:w-[196px]">
-                <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-action"><span className="h-1.5 w-1.5 rounded-full bg-action" aria-hidden="true" />Painel da equipe</p>
-                <p className="mt-1.5 text-sm font-black leading-tight text-ink">Mesa 04 enviou um pedido</p>
-                <p className="mt-1 text-xs font-semibold text-muted">1 Burger da casa · 1 refrigerante</p>
-              </div>
-            </div>
+            {/* A cena do produto: o feed passa, a curtida põe no carrinho e o pedido chega à equipe */}
+            <HeroShowcase />
           </div>
         </section>
 
@@ -117,21 +91,21 @@ export default function HomePage() {
         {/* 2. Como funciona */}
         <section id="como-funciona" className="py-14 sm:py-20">
           <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
-            <div className="mb-10 max-w-3xl">
+            <Appear className="mb-10 max-w-3xl">
               <span className="mb-3 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Como funciona</span>
               <h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Do QR Code da mesa até a cozinha</h2>
-            </div>
+            </Appear>
             <div className="grid grid-cols-1 gap-0 border-b border-t border-orange-200 md:grid-cols-3">
               {[
                 { Icon: QrCode, title: 'O cliente lê o QR Code da mesa', text: 'Aponta a câmera ou aproxima o celular da etiqueta NFC. O cardápio abre no navegador, sem baixar nada e sem criar conta.' },
                 { Icon: Heart, title: 'Escolhe e monta a mesa dele', text: 'No modelo em vídeos, curtir um prato já põe ele no carrinho. Nos outros modelos ele escolhe pela lista, muda a quantidade e escreve observações como "sem cebola".' },
                 { Icon: ClipboardList, title: 'O pedido chega em tempo real', text: 'Aparece no painel do restaurante, no celular do garçom e na TV. A equipe assume, prepara e marca como entregue.' },
               ].map(({ Icon, title, text }, index) => (
-                <article key={title} className="relative border-orange-200 py-7 md:px-7 md:py-8 md:first:pl-0 md:last:pr-0 md:[&:not(:last-child)]:border-r">
+                <Appear key={title} delay={index * 110} className="relative border-orange-200 py-7 md:px-7 md:py-8 md:first:pl-0 md:last:pr-0 md:[&:not(:last-child)]:border-r">
                   <div className="mb-5 flex items-center gap-3 text-action"><span className="font-serif text-4xl font-black">0{index + 1}</span><Icon className="h-5 w-5" aria-hidden="true" /></div>
                   <h3 className="text-lg font-black text-ink">{title}</h3>
                   <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{text}</p>
-                </article>
+                </Appear>
               ))}
             </div>
           </div>
@@ -160,15 +134,15 @@ export default function HomePage() {
                 <p className="text-sm text-muted">Amostra das cores e do arranjo de cada um. O cardápio é sempre o seu.</p>
               </div>
               <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
-                {MENU_TEMPLATES.map(({ id, name, plan, text }) => (
-                  <article key={name}>
-                    <MenuTemplateThumb id={id} className="shadow-card ring-1 ring-black/5" />
+                {MENU_TEMPLATES.map(({ id, name, plan, text }, index) => (
+                  <Appear key={name} delay={index * 70}>
+                    <MenuTemplateThumb id={id} className="shadow-card ring-1 ring-black/5 transition-transform duration-300 hover:-translate-y-1.5" />
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <h4 className="text-base font-black text-ink">{name}</h4>
                       <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${plan === 'Básico' ? 'bg-cream text-muted' : 'bg-peach text-action'}`}>{plan}</span>
                     </div>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
-                  </article>
+                  </Appear>
                 ))}
               </div>
               <p className="mt-7 text-sm text-muted">Quem assina o Essencial ou o Pro usa os oito. No Básico entram os quatro primeiros.</p>
@@ -338,7 +312,7 @@ export default function HomePage() {
                 </div>
               </>;
 
-              const cardClass = `relative flex h-full w-full flex-col rounded-3xl p-7 sm:p-8 ${plan.featured ? 'border-2 border-action bg-peach shadow-card md:-translate-y-3' : 'border border-outline bg-white'}`;
+              const cardClass = `relative flex h-full w-full flex-col rounded-3xl p-7 transition-transform duration-300 hover:-translate-y-1.5 sm:p-8 ${plan.featured ? 'border-2 border-action bg-peach shadow-card md:-translate-y-3 md:hover:-translate-y-4' : 'border border-outline bg-white'}`;
               return (
                 <article key={plan.name} className={cardClass}>
                   {plan.featured && <span className="absolute -top-3 left-7 rounded-full bg-action px-3 py-1 text-[10px] font-black uppercase tracking-wider text-ink">Mais escolhido</span>}
@@ -382,7 +356,7 @@ export default function HomePage() {
         </section>
 
         {/* 11. Encerramento */}
-        <section className="relative overflow-hidden bg-peach py-16 text-center text-ink sm:py-20"><div className="pointer-events-none absolute -bottom-6 left-8 hidden select-none lg:block" style={{ '--scenery-rot': '-10deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.chef.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="pointer-events-none absolute -top-4 right-10 hidden select-none lg:block" style={{ '--scenery-rot': '12deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.menu.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="relative z-10 mx-auto max-w-4xl space-y-6 px-5 sm:px-6 lg:px-8"><h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Coloque o cardápio no celular das suas mesas</h2><p className="mx-auto max-w-2xl text-lg text-muted">Você cria o cardápio, imprime os QR Codes das mesas e começa a receber pedido pelo celular do cliente. A partir de R$ 59 por mês.</p><div className="pt-2"><Link href={signupUrl()} className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-black text-muted shadow-card transition-all hover:bg-cream"><Sparkles className="h-5 w-5 text-action" /><span>Criar conta e escolher plano</span><ArrowRight className="h-5 w-5" /></Link></div></div></section>
+        <section className="relative overflow-hidden bg-peach py-16 text-center text-ink sm:py-20"><div className="pointer-events-none absolute -bottom-6 left-8 hidden select-none animate-float-slow lg:block" style={{ '--scenery-rot': '-10deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.chef.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="pointer-events-none absolute -top-4 right-10 hidden select-none animate-float-slow-delayed lg:block" style={{ '--scenery-rot': '12deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.menu.src} alt="" width={96} height={96} className="object-contain" /></div></div><Appear className="relative z-10 mx-auto max-w-4xl space-y-6 px-5 sm:px-6 lg:px-8"><h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Coloque o cardápio no celular das suas mesas</h2><p className="mx-auto max-w-2xl text-lg text-muted">Você cria o cardápio, imprime os QR Codes das mesas e começa a receber pedido pelo celular do cliente. A partir de R$ 59 por mês.</p><div className="pt-2"><Link href={signupUrl()} className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-black text-muted shadow-card transition-all hover:bg-cream"><Sparkles className="h-5 w-5 text-action" /><span>Criar conta e escolher plano</span><ArrowRight className="h-5 w-5" /></Link></div></Appear></section>
       </main>
       <Footer />
     </LandingThemeProvider>

@@ -57,6 +57,7 @@ export default function RootLayout({
         className="min-h-screen antialiased selection:bg-orange-500 selection:text-black"
         suppressHydrationWarning
       >
+        <noscript><style>{'.appear{opacity:1!important}'}</style></noscript>
         {children}
         <CookieConsent />
       </body>

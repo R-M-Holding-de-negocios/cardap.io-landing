@@ -50,11 +50,16 @@ describe('funcionalidades anunciadas na página inicial', () => {
     expect(readFileSync('src/components/public/MenuTemplateThumb.tsx', 'utf8')).toContain('aria-hidden="true"');
   });
 
-  it('não põe efeito no lugar de conteúdo: nada de texto girando nem brilho nos planos', () => {
+  // 03/12, decisão do João: a página tem de ter movimento ("agora ele só está bem estático").
+  // A regra que fica é outra: o movimento não substitui conteúdo e para inteiro para quem pediu
+  // menos movimento no sistema — e aí a cena do topo mostra o fim da história, não um quadro vazio.
+  it('tem movimento no topo, e ele para para quem pediu menos movimento', () => {
     const page = readFileSync('src/app/page.tsx', 'utf8');
-    expect(page).not.toContain('RotatingText');
-    expect(page).not.toContain('PixelCard');
-    expect(page).not.toContain('animate-float');
+    expect(page).toContain('<HeroShowcase');
+    const cena = readFileSync('src/components/public/HeroShowcase.tsx', 'utf8');
+    expect(cena).toContain("matchMedia('(prefers-reduced-motion: reduce)')");
+    expect(cena).toContain("if (quieto.matches) return;");
+    expect(readFileSync('src/app/globals.css', 'utf8')).toContain('prefers-reduced-motion: reduce');
   });
 
   it('os títulos principais têm mais contraste que o texto corrido', () => {

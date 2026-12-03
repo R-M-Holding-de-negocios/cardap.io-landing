@@ -560,3 +560,32 @@ html[data-theme="dark"] .dashboard-theme .visit-delivery-pending[class]:hover {
 html[data-theme=dark] .dashboard-theme a.delivery-navigation-pending{background:#facc15;color:#25211e}
 .dashboard-theme a.delivery-navigation-pending:hover,
 html[data-theme=dark] .dashboard-theme a.delivery-navigation-pending:hover{background:#eab308;color:#25211e}
+
+/* Topo da página (F3-T33, pedido do João em 03/12): a cena do produto em movimento.
+   Tudo aqui é animação CSS, então a regra global de prefers-reduced-motion já a desliga. */
+@keyframes heroFeedIn { from { transform: translateY(14%) scale(1.03); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes heroChipRise { 0% { transform: translateY(6px); opacity: 0; } 25% { transform: translateY(0); opacity: 1; } 75% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes heroSent { from { opacity: 0; } to { opacity: 1; } }
+@keyframes heroPanel { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes heroPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.9); opacity: .45; } }
+@keyframes heroGlow { 0%, 100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(14px,-18px,0) scale(1.08); } }
+@keyframes appearUp { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.hero-feed { animation: heroFeedIn .62s cubic-bezier(.22,.9,.3,1) both; }
+.hero-chip { animation: heroChipRise 1.4s ease-out both; }
+.hero-sent { animation: heroSent .3s ease-out both; }
+.hero-panel { animation: heroPanel .45s cubic-bezier(.22,.9,.3,1) both; }
+.hero-pulse { animation: heroPulse 1.8s ease-in-out infinite; }
+.hero-glow { position: absolute; border-radius: 9999px; filter: blur(48px); opacity: .55; }
+.hero-glow-a { inset: 10% 30% 40% 4%; background: var(--theme-peach, #FFE2CA); animation: heroGlow 11s ease-in-out infinite; }
+.hero-glow-b { inset: 42% 6% 6% 34%; background: var(--theme-soft-orange, #FFF0DF); animation: heroGlow 13s ease-in-out infinite reverse; }
+
+/* Entrada do conteúdo ao rolar: um movimento curto, uma vez só, sem piscar quem já está na tela. */
+.appear { opacity: 0; }
+.appear-in { animation: appearUp .55s cubic-bezier(.22,.9,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .appear { opacity: 1; } }
+
+/* O grifo de "na hora" entra como marca-texto, uma vez, ao abrir a página. */
+@keyframes heroMark { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.hero-mark { position: relative; display: inline-block; }
+.hero-mark > span { position: absolute; inset: 0; z-index: -1; border-radius: 3px; background: var(--theme-peach, #FFE2CA); transform-origin: left center; animation: heroMark .5s cubic-bezier(.22,.9,.3,1) .35s both; }
