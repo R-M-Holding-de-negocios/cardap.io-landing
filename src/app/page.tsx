@@ -8,7 +8,6 @@ import Footer from '@/components/public/Footer';
 import LiveDemoSimulator from '@/components/public/LiveDemoSimulator';
 import ProductPreview from '@/components/public/ProductPreview';
 import LandingThemeProvider from '@/components/public/LandingThemeProvider';
-import ProWaitlist from '@/components/public/ProWaitlist';
 import MenuTemplateThumb from '@/components/public/MenuTemplateThumb';
 import HeroShowcase from '@/components/public/HeroShowcase';
 import Appear from '@/components/public/Appear';
@@ -264,8 +263,7 @@ export default function HomePage() {
                   'Cadastro e acompanhamento de fornecedores',
                   'Pedidos de compra, recebimentos e devoluções',
                 ],
-                action: '',
-                comingSoon: true,
+                action: 'Continuar com o Pro',
               },
             ].map((plan) => {
               const cardContent = <>
@@ -278,9 +276,9 @@ export default function HomePage() {
                   </ul>
                 </div>
                 <div className="mt-auto pt-8">
-                  {plan.comingSoon ? <ProWaitlist /> : <Link href={planSignupUrl(plan.id as PlanId)} className={`block w-full rounded-xl py-3.5 text-center text-sm font-bold transition-colors ${plan.featured ? 'bg-action text-ink' : 'border border-outline bg-cream text-muted hover:bg-peach'}`}>
+                  <Link href={planSignupUrl(plan.id as PlanId)} className={`block w-full rounded-xl py-3.5 text-center text-sm font-bold transition-colors ${plan.featured ? 'bg-action text-ink' : 'border border-outline bg-cream text-muted hover:bg-peach'}`}>
                     {plan.action}
-                  </Link>}
+                  </Link>
                 </div>
               </>;
 

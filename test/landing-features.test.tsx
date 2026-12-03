@@ -19,8 +19,10 @@ describe('funcionalidades anunciadas na página inicial', () => {
       expect(pro, `"${item}" devia estar no cartão do Pro`).toContain(item);
       expect(resto, `"${item}" não pode aparecer fora do cartão do Pro`).not.toContain(item);
     }
-    expect(pro).toContain('comingSoon: true');
-    expect(page).toContain('<ProWaitlist />');
+    // 03/12, segunda decisão do mesmo dia: o Pro deixou de ser "em breve" e virou contratável
+    // como os outros dois, então o que esta regra guarda agora é só onde essas quatro coisas podem
+    // ser citadas — a promessa de cada uma ainda é do Pro, e não do Básico nem do Essencial.
+    expect(pro).toContain("action: 'Continuar com o Pro'");
   });
 
   it('não promete integração com iFood', () => {

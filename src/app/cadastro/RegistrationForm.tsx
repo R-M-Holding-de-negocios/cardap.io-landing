@@ -20,8 +20,7 @@ const ADDRESS_LABELS:[AddressField,string,string][]=[['street','Rua','Rua das Fl
 const plans=[
   {id:'basic',name:'Básico',price:'R$ 59',description:'Cardápio digital e pedidos das mesas.',comingSoon:false},
   {id:'essential',name:'Essencial',price:'R$ 79',description:'Cardápio, atendimento e relatórios.',comingSoon:false},
-  // Pro "em breve" (F3-T3): aparece, mas não se escolhe; a API também recusa.
-  {id:'pro',name:'Pro',price:'R$ 149',description:'Atendimento, delivery próprio e gestão do restaurante.',comingSoon:true},
+  {id:'pro',name:'Pro',price:'R$ 149',description:'Atendimento, delivery próprio e gestão do restaurante.',comingSoon:false},
 ] as const;
 export type SignupPlan=(typeof plans)[number]['id'];
 type PaymentMethod='PIX'|'CREDIT_CARD';
@@ -29,7 +28,8 @@ type PaymentMethod='PIX'|'CREDIT_CARD';
 export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
   const search=useSearchParams();
   const requestedPlan=search.get('plan');
-  const initialPlan:SignupPlan=requestedPlan==='basic'?'basic':'essential';
+  // 03/12: os três planos se contratam, então o link escolhe qualquer um; o padrão segue o Essencial.
+  const initialPlan:SignupPlan=requestedPlan==='basic'||requestedPlan==='pro'?requestedPlan:'essential';
   const requestedRef=search.get('ref')?.trim().toUpperCase()||'';
   const initialRef=/^[A-Z0-9]{12}$/.test(requestedRef)?requestedRef:'';
   const apiUrl=registrationApiUrl();
