@@ -53,6 +53,24 @@ describe('envio do repasse por Pix na tela do admin', () => {
     expect(html).not.toContain('Enviar Pix');
   });
 
+  // 03/12, decisão do João ("1a") depois do teste na homologação: foi registrando à mão um
+  // repasse que já tinha Pix a caminho que o código do Pix de verdade sumiu da tela.
+  it('não oferece registrar nem cancelar à mão enquanto o Pix está a caminho', () => {
+    for (const status of ['requesting', 'pending', 'conflict']) {
+      const html = draw(row({ transferStatus: status }));
+      expect(html, status).not.toContain('Registrar Pix realizado');
+      expect(html, status).not.toContain('Cancelar reserva');
+    }
+  });
+
+  it('volta a oferecer o registro à mão quando não há Pix a caminho', () => {
+    for (const status of [null, 'failed', 'canceled']) {
+      const html = draw(row({ transferStatus: status }));
+      expect(html, String(status)).toContain('Registrar Pix realizado');
+      expect(html, String(status)).toContain('Cancelar reserva');
+    }
+  });
+
   it('não oferece conferir no que já está resolvido', () => {
     for (const status of ['pending', 'failed', 'canceled']) expect(draw(row({ transferStatus: status })), status).not.toContain('Conferir no Asaas');
   });

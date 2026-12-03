@@ -16,6 +16,10 @@ const RETRYABLE=new Set(['failed','canceled']);
 // 'requesting' e 'conflict' são os estados em que não sabemos se o Pix saiu. Em vez de mexer no
 // banco à mão, a conferência procura o saque no Asaas e resolve a linha.
 const CHECKABLE=new Set(['requesting','conflict']);
+// 03/12, decisão do João ("1a"): com um Pix a caminho, registrar ou cancelar à mão esconde esse
+// Pix — foi o que apagou da tela o código do Pix de verdade no teste da homologação. Os dois
+// botões voltam quando a transferência termina; a API recusa de todo jeito, porque tela não é trava.
+const LIVE=new Set(['requesting','pending','conflict']);
 // 03/12: quando o Asaas diz por que recusou, ou por que não deu para saber se o Pix saiu, esse
 // texto vale mais do que o nosso texto fixo do estado — era metade do ponto de gravar o motivo.
 const noteOf=(item:PayoutRow,transfer:string)=>item.transferFailReason?.trim()||TRANSFER_NOTES[transfer];
@@ -23,7 +27,7 @@ const noteOf=(item:PayoutRow,transfer:string)=>item.transferFailReason?.trim()||
 export default function PayoutTable({items,onSelect,onCancel,onTransfer,onCheck}:{items:PayoutRow[];onSelect:(id:string)=>void;onCancel:(id:string)=>void;onTransfer:(id:string)=>void;onCheck:(id:string)=>void}){
  if(!items.length)return <p className="rounded-2xl border border-outline bg-white p-6 text-muted">Nenhum repasse registrado.</p>;
  return <div className="overflow-x-auto rounded-2xl border border-outline bg-white"><table className="w-full min-w-[860px] text-left text-sm"><thead className="bg-peach"><tr><th className={th}>Afiliado</th><th className={th}>Mês</th><th className={th}>Valor</th><th className={th}>Aprovado em</th><th className={th}>Situação</th><th className={th}>Ação</th></tr></thead><tbody>{items.map(item=>{
-  const transfer=item.transferStatus||'',note=noteOf(item,transfer),canSend=item.status==='approved'&&(!transfer||RETRYABLE.has(transfer)),canCheck=item.status==='approved'&&CHECKABLE.has(transfer);
+  const transfer=item.transferStatus||'',note=noteOf(item,transfer),canSend=item.status==='approved'&&(!transfer||RETRYABLE.has(transfer)),canCheck=item.status==='approved'&&CHECKABLE.has(transfer),canSettleByHand=item.status==='approved'&&!LIVE.has(transfer);
   return <tr key={item.id} className="border-t border-outline">
    <td className={td}>{item.email}</td>
    <td className={td}>{monthText(item.period)}</td>
@@ -33,8 +37,8 @@ export default function PayoutTable({items,onSelect,onCancel,onTransfer,onCheck}
    <td className={td}>{item.status==='approved'?<div className="flex flex-wrap gap-2">
     {canSend&&<button type="button" onClick={()=>onTransfer(item.id)} className="min-h-11 rounded-full bg-action px-4 font-bold text-white">Enviar Pix</button>}
     {canCheck&&<button type="button" onClick={()=>onCheck(item.id)} className="min-h-11 rounded-full border border-action px-4 font-bold text-action">Conferir no Asaas</button>}
-    <button type="button" onClick={()=>onSelect(item.id)} className="min-h-11 rounded-full border border-outline px-4 font-bold text-action">Registrar Pix realizado</button>
-    <button type="button" onClick={()=>onCancel(item.id)} className="min-h-11 rounded-full border border-outline px-4 font-bold text-muted">Cancelar reserva</button>
+    {canSettleByHand&&<button type="button" onClick={()=>onSelect(item.id)} className="min-h-11 rounded-full border border-outline px-4 font-bold text-action">Registrar Pix realizado</button>}
+    {canSettleByHand&&<button type="button" onClick={()=>onCancel(item.id)} className="min-h-11 rounded-full border border-outline px-4 font-bold text-muted">Cancelar reserva</button>}
    </div>:item.reference||'—'}</td>
   </tr>;
  })}</tbody></table></div>;
