@@ -11,7 +11,7 @@ const row = (extra: Partial<PayoutRow> = {}): PayoutRow => ({
   paidAt: null, canceledAt: null, reference: null, transferStatus: null, ...extra,
 });
 const draw = (item: PayoutRow) =>
-  renderToStaticMarkup(<PayoutTable items={[item]} onSelect={() => {}} onCancel={() => {}} onTransfer={() => {}} />);
+  renderToStaticMarkup(<PayoutTable items={[item]} onSelect={() => {}} onCancel={() => {}} onTransfer={() => {}} onCheck={() => {}} />);
 
 describe('envio do repasse por Pix na tela do admin', () => {
   it('oferece enviar o Pix enquanto não houver transferência', () => {
@@ -25,12 +25,26 @@ describe('envio do repasse por Pix na tela do admin', () => {
     expect(html).toContain('Falta aprovar no aplicativo do Asaas');
   });
 
-  it('pede conferência quando a tentativa ficou em conflito ou sem resposta', () => {
+  it('oferece conferir, e não reenviar, quando não se sabe se o Pix saiu', () => {
     for (const status of ['conflict', 'requesting']) {
       const html = draw(row({ transferStatus: status }));
       expect(html, status).not.toContain('Enviar Pix');
-      expect(html, status).toContain('Confira no Asaas');
+      expect(html, status).toContain('Conferir no Asaas');
     }
+  });
+
+  it('enquanto envia, diz que está enviando em vez de dar o erro por certo', () => {
+    const html = draw(row({ transferStatus: 'requesting' }));
+    expect(html).toContain('Enviando o Pix');
+  });
+
+  it('não oferece conferir no que já está resolvido', () => {
+    for (const status of ['pending', 'failed', 'canceled']) expect(draw(row({ transferStatus: status })), status).not.toContain('Conferir no Asaas');
+  });
+
+  it('a porta do admin deixa passar a conferência', async () => {
+    const { platformAdminPathAllowed } = await import('@/lib/platform-admin-paths');
+    expect(platformAdminPathAllowed('POST', ['payouts', 'repasse-1', 'transfer-check'])).toBe(true);
   });
 
   it('deixa tentar de novo depois de falha ou cancelamento', () => {
