@@ -7,10 +7,12 @@ import { cnpjProblem } from '../src/lib/cpf-cnpj';
 import { addressProblem } from '../src/lib/address';
 
 describe('dados de teste do cadastro', () => {
-  it('só aparece no Preview da Vercel (homologação) e no desenvolvimento', () => {
-    expect(testFillEnabled({ VERCEL_ENV: 'preview', NODE_ENV: 'production' })).toBe(true);
+  // Sem Vercel (F2-T4): o botão passa a depender de TEST_TOOLS, a mesma chave que o sistema usa
+  // na homologação (frontend/src/lib/test-tools.ts).
+  it('só aparece onde a configuração liga TEST_TOOLS e no desenvolvimento', () => {
+    expect(testFillEnabled({ TEST_TOOLS: 'true', NODE_ENV: 'production' })).toBe(true);
     expect(testFillEnabled({ NODE_ENV: 'development' })).toBe(true);
-    expect(testFillEnabled({ VERCEL_ENV: 'production', NODE_ENV: 'production' })).toBe(false);
+    expect(testFillEnabled({ TEST_TOOLS: 'off', NODE_ENV: 'production' })).toBe(false);
     expect(testFillEnabled({ NODE_ENV: 'production' })).toBe(false);
     expect(testFillEnabled({})).toBe(false);
   });

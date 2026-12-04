@@ -39,11 +39,28 @@ describe('SaaS destinations', () => {
     expect(productUrl('/login')).toBe('https://app.mycardap.io/login');
   });
 
-  it('also blocks an unconfigured Vercel production build without a site URL variable', () => {
+  // Sem Vercel (F2-T4): quem diz "isto está publicado" é APP_ENV, a mesma variável da API.
+  it('also blocks an unconfigured production build without a site URL variable', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', '');
     vi.stubEnv('NEXT_PUBLIC_SAAS_URL', '');
-    vi.stubEnv('VERCEL_ENV', 'production');
+    vi.stubEnv('APP_ENV', 'production');
     expect(() => productUrl('/login')).toThrow();
+  });
+
+  it('publicado exige destino https e separado do próprio site', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', '');
+    vi.stubEnv('APP_ENV', 'production');
+    vi.stubEnv('NEXT_PUBLIC_SAAS_URL', 'http://localhost:3000');
+    expect(() => productUrl('/login')).toThrow();
+    vi.stubEnv('NEXT_PUBLIC_SAAS_URL', 'https://app.mycardap.io');
+    expect(productUrl('/login')).toBe('https://app.mycardap.io/login');
+  });
+
+  it('em desenvolvimento, sem APP_ENV, o destino padrão é o sistema local', () => {
+    vi.stubEnv('NEXT_PUBLIC_SITE_URL', '');
+    vi.stubEnv('NEXT_PUBLIC_SAAS_URL', '');
+    vi.stubEnv('APP_ENV', '');
+    expect(productUrl('/login')).toBe('http://localhost:3000/login');
   });
 
   it('keeps the restaurant signup on the landing', () => {

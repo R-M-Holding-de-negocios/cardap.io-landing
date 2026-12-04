@@ -1,9 +1,13 @@
 // Botão "Preencher dados de teste" do cadastro (pedido do João em 27/11/2026). Dados fictícios,
 // para homologar sem criar conta à mão. Nunca aparece em produção.
 
-/** Liberado só no Preview da Vercel (homologação) e no desenvolvimento local. */
-export function testFillEnabled(env: { VERCEL_ENV?: string; NODE_ENV?: string }) {
-  return env.VERCEL_ENV === 'preview' || env.NODE_ENV === 'development';
+/**
+ * Liberado onde a configuração do servidor traz TEST_TOOLS=true (homologação) e no
+ * desenvolvimento local. Mesma chave do sistema (frontend/src/lib/test-tools.ts); antes isto
+ * dependia do Preview da Vercel, que saiu do projeto (tarefa F2-T4).
+ */
+export function testFillEnabled(env: { TEST_TOOLS?: string; NODE_ENV?: string }) {
+  return env.TEST_TOOLS === 'true' || env.NODE_ENV === 'development';
 }
 
 const randomInt = (max: number) => crypto.getRandomValues(new Uint32Array(1))[0] % max;
