@@ -2,6 +2,13 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import CookieConsent from '@/components/public/CookieConsent';
 
+// Toda página do site é renderizada por requisição (tarefa F2-T9). Isto não é preferência: a CSP
+// traz um nonce novo por resposta, e página gerada no build não tem nonce nenhum — servida com
+// essa CSP, ela abriria em branco, porque 'strict-dynamic' bloquearia todo script. O que se paga
+// é um render por visita; o que se compra é que nem o cadastro, nem o portal do afiliado, nem o
+// admin aceitam script embutido. Spec: Anfc-Cardapios/docs/superpowers/specs/2026-12-04-csp-nonce-design.md.
+export const dynamic = 'force-dynamic';
+
 const title = "cardap.io — Cardápio digital e atendimento de mesas";
 const description =
   "Cardápio digital com QR Code e NFC, pedidos e atendimento de mesas para bares e restaurantes.";

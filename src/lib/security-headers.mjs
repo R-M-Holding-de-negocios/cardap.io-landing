@@ -9,18 +9,23 @@
 // `connect-src` é só 'self' (o site fala apenas com a própria API, pelo proxy). Se um dia o site
 // mostrar foto de restaurante ou vídeo, estas três linhas são as que mudam.
 
-/** @param {{ development?: boolean }} [options] */
-export function contentSecurityPolicy({ development = false } = {}) {
+/**
+ * A CSP do site. O nonce é obrigatório (F2-T9): quem a monta é o proxy.ts, que sorteia um por
+ * resposta. Sem nonce a única política possível seria a antiga, com 'unsafe-inline' no script, e
+ * ninguém deve servir isso por descuido.
+ * @param {{ development?: boolean, nonce?: string }} [options]
+ */
+export function contentSecurityPolicy({ development = false, nonce = '' } = {}) {
+  if (!nonce) throw new Error('A CSP precisa do nonce da resposta (F2-T9): quem a monta é o proxy.ts.');
   const diretivas = [
     "default-src 'self'",
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "form-action 'self'",
-    // Script e estilo embutidos: é como o Next hidrata a página. Sem nonce (que exigiria
-    // middleware) não há como evitar; a CSP ainda impede script de outro host, `eval` em
-    // produção, `<object>`, moldura de fora, troca de `<base>` e formulário enviando para fora.
-    `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ''}`,
+    // Script embutido não passa: o Next marca os scripts dele com o nonce da resposta e
+    // 'strict-dynamic' deixa o script marcado carregar os pedaços da página (F2-T9).
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${development ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "media-src 'none'",
@@ -39,8 +44,9 @@ const PERMISSOES = ['camera', 'microphone', 'geolocation', 'payment', 'usb', 'mi
 
 /** @param {{ development?: boolean }} [options] */
 export function securityHeaders({ development = false } = {}) {
+  // A CSP não entra aqui: quem a serve é o proxy.ts, com o nonce da resposta. Duas CSPs na mesma
+  // resposta valem pela interseção, e a interseção de nonce com 'unsafe-inline' bloqueia tudo.
   const headers = [
-    { key: 'Content-Security-Policy', value: contentSecurityPolicy({ development }) },
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     { key: 'Permissions-Policy', value: PERMISSOES },

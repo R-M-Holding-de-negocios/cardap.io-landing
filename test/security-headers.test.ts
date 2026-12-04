@@ -5,6 +5,10 @@
 import { describe, expect, it } from 'vitest';
 import { contentSecurityPolicy, securityHeaders } from '../src/lib/security-headers.mjs';
 
+// Desde a F2-T9 a CSP exige o nonce da resposta; aqui vale qualquer um, porque o que este teste
+// confere são as outras diretivas (a do script tem teste próprio em csp-nonce.test.ts).
+const NONCE = 'nonceDeTeste1234';
+
 const comoMapa = (development: boolean) => {
   const regras = securityHeaders({ development });
   expect(regras).toHaveLength(1);
@@ -12,14 +16,14 @@ const comoMapa = (development: boolean) => {
   return new Map(regras[0].headers.map((h: { key: string; value: string }) => [h.key, h.value]));
 };
 const diretivas = (development: boolean) => new Map(
-  contentSecurityPolicy({ development }).split(';').map(parte => parte.trim()).filter(Boolean)
+  contentSecurityPolicy({ development, nonce: NONCE }).split(';').map(parte => parte.trim()).filter(Boolean)
     .map(parte => { const [nome, ...resto] = parte.split(/\s+/); return [nome, resto.join(' ')]; }),
 );
 
 describe('cabeçalhos do site', () => {
-  it('serve os cinco cabeçalhos da tarefa', () => {
+  it('serve os quatro cabeçalhos fixos da tarefa (a CSP vem do proxy)', () => {
     const mapa = comoMapa(false);
-    expect(mapa.get('Content-Security-Policy')).toBe(contentSecurityPolicy({ development: false }));
+    expect(mapa.has('Content-Security-Policy'), 'a CSP vem do proxy.ts desde a F2-T9').toBe(false);
     expect(mapa.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
     expect(mapa.get('X-Content-Type-Options')).toBe('nosniff');
     expect(mapa.get('Referrer-Policy')).toBe('strict-origin-when-cross-origin');
@@ -36,7 +40,7 @@ describe('cabeçalhos do site', () => {
     expect(comoMapa(true).has('Strict-Transport-Security')).toBe(false);
     expect(diretivas(true).get('script-src')).toContain("'unsafe-eval'");
     expect(diretivas(true).get('connect-src')).toContain('ws:');
-    expect(contentSecurityPolicy({ development: true })).not.toContain('upgrade-insecure-requests');
+    expect(contentSecurityPolicy({ development: true, nonce: NONCE })).not.toContain('upgrade-insecure-requests');
   });
 });
 
@@ -60,7 +64,7 @@ describe('o site é mais fechado que o sistema, de propósito', () => {
     expect(csp.get('base-uri')).toBe("'self'");
     expect(csp.get('form-action')).toBe("'self'");
     expect(csp.get('script-src')).not.toContain("'unsafe-eval'");
-    expect(contentSecurityPolicy({ development: false })).toContain('upgrade-insecure-requests');
+    expect(contentSecurityPolicy({ development: false, nonce: NONCE })).toContain('upgrade-insecure-requests');
   });
 });
 
@@ -73,7 +77,6 @@ describe('a configuração do Next serve os cabeçalhos', () => {
     const regras = await config.headers!();
     expect(regras).toEqual(securityHeaders({ development: process.env.NODE_ENV === 'development' }));
     const mapa = new Map(regras[0].headers.map((h: { key: string; value: string }) => [h.key, h.value]));
-    expect(mapa.get('Content-Security-Policy')).toContain("default-src 'self'");
     expect(mapa.get('X-Content-Type-Options')).toBe('nosniff');
   });
 });
