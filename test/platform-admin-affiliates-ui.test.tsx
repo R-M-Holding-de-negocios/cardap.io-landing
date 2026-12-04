@@ -15,6 +15,6 @@ it('warns about matching phone before referral approval',()=>{
 });
 
 it('distinguishes approved and paid manual payouts',()=>{
- const html=renderToStaticMarkup(<PayoutTable items={[{id:'pay-1',affiliateId:'partner-1',email:'ana@example.com',amountCents:2500,period:'2026-11',status:'approved',approvedAt:'2026-11-19T00:00:00.000Z',paidAt:null,reference:null}]} onSelect={()=>{}} onCancel={()=>{}}/>);
+ const html=renderToStaticMarkup(<PayoutTable items={[{id:'pay-1',affiliateId:'partner-1',email:'ana@example.com',amountCents:2500,period:'2026-11',status:'approved',approvedAt:'2026-11-19T00:00:00.000Z',paidAt:null,reference:null}]} onSelect={()=>{}} onCancel={()=>{}} onTransfer={()=>{}} onCheck={()=>{}}/>);
  expect(html).toContain('Aprovado');expect(html).toContain('Registrar Pix realizado');expect(html).toContain('Cancelar reserva');expect(html).toContain('R$ 25,00');
 });

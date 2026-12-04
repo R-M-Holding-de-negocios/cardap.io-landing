@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import PartnerTrafficSummary from '@/components/partner/PartnerTrafficSummary';
 
-const redirecionado = vi.fn(() => { throw new Error('NEXT_REDIRECT'); });
+const redirecionado = vi.fn((_destino: string) => { throw new Error('NEXT_REDIRECT'); });
 const naoAchou = vi.fn(() => { throw new Error('NEXT_NOT_FOUND'); });
 vi.mock('next/navigation', () => ({ redirect: (destino: string) => redirecionado(destino), notFound: () => naoAchou() }));
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'cf-connecting-ip': '203.0.113.9' }) }));
