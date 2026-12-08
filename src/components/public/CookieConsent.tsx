@@ -49,7 +49,7 @@ export default function CookieConsent() {
 
   if (!ready || !open) return null;
   return (
-    <section aria-label="Preferências de privacidade" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border-2 border-orange-300 bg-cream p-5 text-ink shadow-2xl sm:bottom-6 sm:p-6" role="region">
+    <section aria-label="Preferências de privacidade" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border-2 border-orange-300 bg-cream p-5 text-ink shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 sm:max-w-[400px] sm:p-5" role="region">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-lg font-black">Privacidade e armazenamento</h2>
