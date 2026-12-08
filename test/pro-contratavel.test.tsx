@@ -1,9 +1,8 @@
 // Plano Pro contratável no site (decisão do João em 03/12/2026, que reabre a decisão 5 de 25/11):
 // o site só vai ao ar quando o Pro estiver pronto, então ele é um plano normal, R$ 149 por mês.
-// A lista de espera (componente e rota) fica no código, sem uso, para o próximo plano "em breve".
+// A lista de espera saiu em 08/12/2026: todos os nomes nela eram contas de teste do João, e ele mandou apagar.
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { waitlistPayload } from '@/components/public/ProWaitlist';
 
 describe('Pro contratável no site', () => {
   it('o cadastro mostra o Pro escolhível, e o link /cadastro?plan=pro já abre nele', () => {
@@ -23,10 +22,8 @@ describe('Pro contratável no site', () => {
     expect(readFileSync('src/app/page.tsx', 'utf8')).toContain('Cardápio online próprio, com entrega e retirada');
     expect(readFileSync('src/app/cadastro/RegistrationForm.tsx', 'utf8')).toContain("description:'Atendimento, delivery próprio e gestão do restaurante.'");
   });
-  // Guardado para quem já deixou o e-mail na lista de espera do Pro: a rota continua de pé.
-  it('a lista de espera continua funcionando, mesmo fora da página', () => {
-    expect(waitlistPayload({ name: ' Ana ', email: ' ana@ex.com ', restaurantName: '', message: ' oi ' })).toEqual({ name: 'Ana', email: 'ana@ex.com', message: 'oi' });
-    expect(existsSync('src/app/api/public/pro-waitlist/route.ts')).toBe(true);
-    expect(readFileSync('src/app/api/public/pro-waitlist/route.ts', 'utf8')).toContain("platformApi(request, '/api/public/pro-waitlist')");
+  it('a lista de espera do Pro não existe mais, nem a página nem a rota', () => {
+    expect(existsSync('src/components/public/ProWaitlist.tsx')).toBe(false);
+    expect(existsSync('src/app/api/public/pro-waitlist/route.ts')).toBe(false);
   });
 });
