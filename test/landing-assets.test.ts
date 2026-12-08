@@ -56,12 +56,12 @@ describe('TDD: Background Cênico & Despojado com Ícones Pastel', () => {
     expect(sceneryContent).toContain('rotate');
   });
 
-  it('deve garantir que HomePage usa os ícones como cenário decorativo', () => {
-    const homePath = path.join(process.cwd(), 'src', 'app', 'page.tsx');
-    const homeContent = fs.readFileSync(homePath, 'utf-8');
-    expect(homeContent).toContain('LANDING_ICONS.dishPlate.src');
-    expect(homeContent).toContain('LANDING_ICONS.drink.src');
-    expect(homeContent).toContain('LANDING_ICONS.chef.src');
-    expect(homeContent).toContain('LANDING_ICONS.menu.src');
+  // 03/12: a cena do topo saiu de page.tsx e virou HeroShowcase, levando parte dos ícones com
+  // ela. O que importa continua valendo: a página inicial usa os ícones pastel como cenário.
+  it('deve garantir que a página inicial usa os ícones como cenário decorativo', () => {
+    const composicao = ['src/app/page.tsx', 'src/components/public/HeroShowcase.tsx']
+      .map(arquivo => fs.readFileSync(path.join(process.cwd(), ...arquivo.split('/')), 'utf-8')).join(' ');
+    for (const icone of ['bell', 'pizza', 'drink', 'chef', 'menu'])
+      expect(composicao, icone).toContain(`LANDING_ICONS.${icone}.src`);
   });
 });

@@ -1,0 +1,54 @@
+// Listas do painel do administrador além de Restaurantes (F3-T32 do repositório do sistema):
+// afiliados, atendimento, repasses e auditoria com datas, ordem, período e textos em português.
+// Pedido do João em 01/12/2026 ("ficou bom, faz nas outras").
+export { PERIOD_OPTIONS, agoText, dateText, labelOf } from './platform-admin-restaurants';
+
+/** Espera depois da última tecla antes de consultar a busca. */
+export const SEARCH_WAIT_MS = 400;
+
+export const AFFILIATE_SORT_OPTIONS = [['newest', 'Mais novos primeiro'], ['oldest', 'Mais antigos primeiro'], ['name', 'Nome (A a Z)'], ['restaurants', 'Mais indicações']] as const;
+export const SUPPORT_SORT_OPTIONS = [['newest', 'Mais novos primeiro'], ['oldest', 'Mais antigos primeiro'], ['updated', 'Última movimentação']] as const;
+
+export const AFFILIATE_STATUS_LABELS: Record<string, string> = { pending: 'Pendente', approved: 'Aprovado', rejected: 'Rejeitado', suspended: 'Suspenso' };
+export const REFERRAL_STATUS_LABELS: Record<string, string> = { pending: 'Aguardando revisão', approved: 'Aprovada', rejected: 'Rejeitada' };
+export const PAYOUT_STATUS_LABELS: Record<string, string> = { approved: 'Aprovado', paid: 'Pago', canceled: 'Cancelado' };
+export const SUPPORT_ACTION_LABELS: Record<string, string> = { assign: 'Assumiu o chamado', note: 'Nota interna', close: 'Encerrou', reopen: 'Reabriu' };
+
+export const ENTITY_LABELS: Record<string, string> = {
+  restaurant: 'Restaurante', affiliate: 'Afiliado', referral: 'Indicação', payout: 'Repasse', support: 'Atendimento', user: 'Usuário', platform_admin: 'Administrador',
+};
+const AUDIT_ACTIONS: Record<string, string> = {
+  billing_retry: 'Tentou a cobrança de novo', billing_checked: 'Conferiu a cobrança no Asaas', billing_released_manually: 'Liberou o acesso manualmente',
+  'restaurant.management_enable': 'Ligou a Gestão', 'restaurant.management_disable': 'Desligou a Gestão',
+  'restaurant.erasure_hold': 'Segurou a exclusão dos dados', 'restaurant.erasure_release': 'Soltou a exclusão dos dados',
+  'restaurant.online_enable': 'Ligou o cardápio online', 'restaurant.online_disable': 'Desligou o cardápio online',
+  affiliate_promotion_set: 'Mudou a promoção do afiliado', affiliate_password_reset_issued: 'Gerou link de nova senha', affiliate_password_reset_used: 'Afiliado usou o link de nova senha',
+  pix_key_viewed: 'Viu a chave Pix', payout_approved: 'Aprovou repasse', payout_paid: 'Registrou Pix pago', payout_canceled: 'Cancelou repasse',
+  support_assign: 'Assumiu o chamado', support_note: 'Nota no chamado', support_close: 'Encerrou o chamado', support_reopen: 'Reabriu o chamado',
+  user_password_reset_issued: 'Gerou link de nova senha', user_password_reset_used: 'Usou o link de nova senha', platform_admin_recovery: 'Recuperação de acesso do administrador',
+};
+// Ações gravadas só com a nova situação; o sentido depende do tipo do registro.
+const STATUS_ACTIONS: Record<string, Record<string, string>> = {
+  restaurant: { suspended: 'Suspendeu o acesso', active: 'Reativou o acesso' },
+  affiliate: { approved: 'Aprovou ou reativou', rejected: 'Rejeitou a candidatura', suspended: 'Suspendeu o afiliado', pending: 'Voltou para pendente' },
+  referral: { approved: 'Aprovou a indicação', rejected: 'Rejeitou a indicação' },
+};
+/** Ação da auditoria em português; código desconhecido aparece como veio. */
+export function auditActionLabel(entityType: string, action: string): string {
+  return STATUS_ACTIONS[entityType]?.[action] || AUDIT_ACTIONS[action] || action;
+}
+
+/** 01/12/2026 14:05, no horário de Brasília. */
+export function dateTimeText(value: string | number | null | undefined): string {
+  const time = typeof value === 'number' ? value : value ? Date.parse(value) : Number.NaN;
+  return Number.isNaN(time) ? '—' : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(time);
+}
+/** "2026-11" vira "11/2026". */
+export const monthText = (value: string | null | undefined) => (value && /^\d{4}-\d{2}$/.test(value) ? `${value.slice(5)}/${value.slice(0, 4)}` : value || '—');
+
+/** Endereço da consulta de uma lista do admin; filtro vazio não vai. */
+export function listQuery(path: string, filters: Record<string, string>, limit = 20): string {
+  const params = new URLSearchParams({ limit: String(limit) });
+  for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
+  return `/api/platform-admin/${path}?${params}`;
+}
