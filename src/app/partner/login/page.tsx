@@ -10,6 +10,7 @@ import PartnerPromotion from '@/components/partner/PartnerPromotion';
 import type { SignupPromotion } from '@/lib/signup-promotion';
 import AffiliateLedger from '@/components/partner/AffiliateLedger';
 import PayoutEligibilityNotice from '@/components/partner/PayoutEligibilityNotice';
+import PartnerLegalNotice from '@/components/partner/PartnerLegalNotice';
 
 type Restaurant={name:string;status:string;referredAt:string;earningsCents:number};
 type Dashboard={code:string;restaurantCount:number;linkVisits:number;trialCount:number;activeSubscriptionCount:number;earningsCents:number;balanceCents:number;availableCents:number;paidCents:number;pendingCycleCents?:number;pendingDeductionCents?:number;nextPayoutAt?:string|null;qualifiedRestaurantCount:number;minimumRestaurantCount:number;restaurants:Restaurant[];promotion?:SignupPromotion|null};
@@ -25,6 +26,7 @@ export default function PartnerPortalPage(){
  return <div className="presentation-theme utility-theme min-h-screen bg-cream flex flex-col"><Navbar/><main className="flex-1 w-full max-w-5xl mx-auto px-5 sm:px-6 py-10 space-y-6">
   <h1 className="text-3xl font-black text-muted">Portal do afiliado</h1>
   {loading?<p className="text-muted">Carregando...</p>:dashboard?<>
+   <PartnerLegalNotice/>
    <div className="flex justify-end"><button onClick={logout} className="font-bold text-action underline">Sair</button></div>
    <section className="rounded-3xl bg-peach border border-outline p-6 space-y-3"><h2 className="font-black text-muted">Seu código de afiliado: {dashboard.code}</h2><p className="text-sm text-muted">Compartilhe o link para que o restaurante se cadastre com sua indicação.</p><div className="flex flex-wrap gap-3 items-center"><code className="break-all text-sm">{link}</code><button type="button" onClick={()=>navigator.clipboard.writeText(link)} className="rounded-xl bg-action px-4 py-2 font-bold">Copiar link</button></div></section>
    <PartnerPromotion promotion={dashboard.promotion??null}/>
