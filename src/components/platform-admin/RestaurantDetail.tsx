@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import BillingActions from '@/components/platform-admin/BillingActions';
 import RestaurantUsage from '@/components/platform-admin/RestaurantUsage';
-import RestaurantBilling, { type BillingContract, type BillingEvent } from '@/components/platform-admin/RestaurantBilling';
+import RestaurantBilling, { type BillingContract, type BillingEvent, type PlanChange } from '@/components/platform-admin/RestaurantBilling';
 import { OwnerContact, type RestaurantRow } from '@/components/platform-admin/RestaurantTable';
 import { ATTENTION_CODES, ATTENTION_LABELS } from '@/lib/platform-admin-attention';
 import RestaurantPromotion from './RestaurantPromotion';
@@ -24,6 +24,7 @@ export default function RestaurantDetail({ id }: { id: string }) {
   const [restaurant, setRestaurant] = useState<RestaurantRow | null>(null), [error, setError] = useState('');
   const [contracts, setContracts] = useState<BillingContract[]>([]), [contractCursor, setContractCursor] = useState<string | null>(null);
   const [events, setEvents] = useState<BillingEvent[]>([]), [eventCursor, setEventCursor] = useState<string | null>(null);
+  const [planChanges, setPlanChanges] = useState<PlanChange[]>([]);
   // `ready` fica verdadeiro depois da primeira carga: recarregar não desmonta as ações, para o
   // resultado da última ação continuar na tela.
   const [loading, setLoading] = useState(true), [ready, setReady] = useState(false);
@@ -31,14 +32,16 @@ export default function RestaurantDetail({ id }: { id: string }) {
   const load = useCallback(async () => {
     setLoading(true); setError('');
     try {
-      const [detail, billing, received] = await Promise.all([
+      const [detail, billing, received, changes] = await Promise.all([
         read<{ restaurant: RestaurantRow }>(base),
         read<Page<BillingContract>>(`${base}/billing?limit=20`),
         read<Page<BillingEvent>>(`${base}/billing-events?limit=20`),
+        read<Page<PlanChange>>(`${base}/plan-changes?limit=20`),
       ]);
       setRestaurant(detail.restaurant);
       setContracts(billing.items); setContractCursor(billing.nextCursor);
       setEvents(received.items); setEventCursor(received.nextCursor);
+      setPlanChanges(changes.items);
       setReady(true);
     } catch (e) { setError(e instanceof Error ? e.message : 'Não foi possível carregar os dados.'); }
     finally { setLoading(false); }
@@ -82,7 +85,7 @@ export default function RestaurantDetail({ id }: { id: string }) {
     {restaurant && <RestaurantOnlineAccess id={id} online={restaurant.online} />}
     {ready && <>
       <BillingActions id={id} onChanged={() => void load()} />
-      <RestaurantBilling contracts={contracts} events={events} />
+      <RestaurantBilling contracts={contracts} events={events} planChanges={planChanges} />
       <div className="flex flex-wrap gap-3">
         <button type="button" disabled={!contractCursor} onClick={() => void more('contracts')} className={button}>Mais contratos</button>
         <button type="button" disabled={!eventCursor} onClick={() => void more('events')} className={button}>Mais eventos</button>

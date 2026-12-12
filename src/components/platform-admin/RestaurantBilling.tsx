@@ -19,13 +19,35 @@ export function cancellationLines(cancellation: BillingCancellation): string[] {
     ...(cancellation.subscriptionRemoved ? [] : ['A assinatura ainda não foi removida no Asaas; o sistema tenta de novo a cada minuto.']),
   ];
 }
+/** F3-T35: troca de plano pedida pelo dono (só leitura; o painel não cria troca). */
+export type PlanChange = { id: string; direction: 'up' | 'down'; fromPlan: string; toPlan: string; status: string; differenceCents: number; requestedAt: string; appliedAt: string | null; effectiveAt: string | null; providerPaymentId: string | null; cancelReason: string | null; refundedAt: string | null };
+const PLAN_NAMES: Record<string, string> = { basic_v1: 'Básico', essential_v2: 'Essencial', pro_v2: 'Pro' };
+const PLAN_CHANGE_STATUS: Record<string, string> = { awaiting_payment: 'aguardando pagamento', scheduled: 'agendada', applied: 'aplicada', canceled: 'cancelada', expired: 'vencida' };
+/** Uma linha por troca: de qual plano para qual, quanto foi cobrado e em que pé está. */
+export function planChangeLine(change: PlanChange): string {
+  const from = PLAN_NAMES[change.fromPlan] ?? change.fromPlan, to = PLAN_NAMES[change.toPlan] ?? change.toPlan;
+  const what = change.direction === 'up' ? `Subiu de ${from} para ${to}` : `Descida de ${from} para ${to}`;
+  const charge = change.differenceCents > 0 ? money(change.differenceCents) : 'sem cobrança';
+  let status = PLAN_CHANGE_STATUS[change.status] ?? change.status;
+  if (change.status === 'scheduled' && change.effectiveAt) status = `agendada para ${change.effectiveAt.slice(0, 10).split('-').reverse().join('/')}`;
+  if (change.refundedAt) status += ', diferença devolvida';
+  return `${what} · ${charge} · ${status}`;
+}
 export type BillingEvent = { eventType: string; processingStatus: string; ignoreReason: string | null; receivedAt: string; contractId: string | null };
 
 const empty = 'rounded-2xl border border-outline bg-white p-5 text-muted';
 const code = 'break-all font-mono text-xs';
 
-export default function RestaurantBilling({ contracts, events }: { contracts: BillingContract[]; events: BillingEvent[] }) {
+export default function RestaurantBilling({ contracts, events, planChanges }: { contracts: BillingContract[]; events: BillingEvent[]; planChanges?: PlanChange[] }) {
   return <div className="space-y-6">
+    {planChanges && <section aria-labelledby="plan-changes-title" className="space-y-3">
+      <h2 id="plan-changes-title" className="text-xl font-black">Trocas de plano</h2>
+      {planChanges.length === 0 ? <p className={empty}>Nenhuma troca de plano neste restaurante.</p> : <ul className="space-y-2">{planChanges.map(item => <li key={item.id} className="rounded-2xl border border-outline bg-white p-4 text-sm">
+        <p className="font-bold">{planChangeLine(item)}</p>
+        <p className="text-muted">Pedida em {dateTime(item.requestedAt)}{item.appliedAt ? ` · aplicada em ${dateTime(item.appliedAt)}` : ''}{item.cancelReason ? ` · motivo: ${item.cancelReason}` : ''}</p>
+        {item.providerPaymentId && <p className="text-muted">Cobrança no Asaas: <span className={code}>{item.providerPaymentId}</span></p>}
+      </li>)}</ul>}
+    </section>}
     <section aria-labelledby="contracts-title" className="space-y-3">
       <h2 id="contracts-title" className="text-xl font-black">Contratos</h2>
       {contracts.length === 0 ? <p className={empty}>Nenhum contrato de cobrança para este restaurante.</p> : contracts.map(contract => {
