@@ -15,7 +15,7 @@ export const PAYOUT_STATUS_LABELS: Record<string, string> = { approved: 'Aprovad
 export const SUPPORT_ACTION_LABELS: Record<string, string> = { assign: 'Assumiu o chamado', note: 'Nota interna', close: 'Encerrou', reopen: 'Reabriu' };
 
 export const ENTITY_LABELS: Record<string, string> = {
-  restaurant: 'Restaurante', affiliate: 'Afiliado', referral: 'Indicação', payout: 'Repasse', support: 'Atendimento', user: 'Usuário', platform_admin: 'Administrador',
+  restaurant: 'Restaurante', affiliate: 'Afiliado', referral: 'Indicação', payout: 'Repasse', support: 'Atendimento', user: 'Usuário', customer: 'Cliente', platform_admin: 'Administrador',
 };
 const AUDIT_ACTIONS: Record<string, string> = {
   billing_retry: 'Tentou a cobrança de novo', billing_checked: 'Conferiu a cobrança no Asaas', billing_released_manually: 'Liberou o acesso manualmente',
@@ -25,6 +25,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
   affiliate_promotion_set: 'Mudou a promoção do afiliado', affiliate_password_reset_issued: 'Gerou link de nova senha', affiliate_password_reset_used: 'Afiliado usou o link de nova senha',
   pix_key_viewed: 'Viu a chave Pix', payout_approved: 'Aprovou repasse', payout_paid: 'Registrou Pix pago', payout_canceled: 'Cancelou repasse',
   support_assign: 'Assumiu o chamado', support_note: 'Nota no chamado', support_close: 'Encerrou o chamado', support_reopen: 'Reabriu o chamado',
+  'customer.suspend': 'Suspendeu a conta do cliente', 'customer.reactivate': 'Reativou a conta do cliente',
   user_password_reset_issued: 'Gerou link de nova senha', user_password_reset_used: 'Usou o link de nova senha', platform_admin_recovery: 'Recuperação de acesso do administrador',
 };
 // Ações gravadas só com a nova situação; o sentido depende do tipo do registro.

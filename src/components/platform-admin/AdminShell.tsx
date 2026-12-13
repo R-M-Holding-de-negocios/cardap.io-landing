@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 
 // Menu agrupado e com a página atual marcada (F3-T32, pedido do João em 01/12/2026).
 export const ADMIN_GROUPS:[string,[string,string][]][]=[
- ['Dia a dia',[['/admin','Visão geral'],['/admin/restaurants','Restaurantes'],['/admin/support','Atendimento']]],
+ ['Dia a dia',[['/admin','Visão geral'],['/admin/restaurants','Restaurantes'],['/admin/support','Atendimento'],['/admin/customers','Clientes']]],
  ['Dinheiro',[['/admin/asaas-events','Eventos do Asaas'],['/admin/invoices','Notas'],['/admin/payouts','Repasses'],['/admin/affiliates','Afiliados']]],
  ['Sistema',[['/admin/health','Saúde do sistema'],['/admin/audit','Auditoria']]],
 ];
