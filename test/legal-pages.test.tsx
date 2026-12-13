@@ -5,21 +5,27 @@ import { describe, expect, it } from 'vitest';
 import PrivacyPage from '../src/app/politica-de-privacidade/page';
 import CookiesPage from '../src/app/politica-de-cookies/page';
 import TermsPage from '../src/app/termos-de-uso/page';
+import AffiliateTermsPage from '../src/app/termos-de-afiliados/page';
+import CustomerTermsPage from '../src/app/termos-do-cliente/page';
 
-const BANNED = ['PENDENTE', 'PREENCHER', 'A CONFERIR', 'F3-T', 'Minuta redigida', 'proposta', '**', 'landing isolada', 'depende da'];
-const TERMS_VERSION = 'Versão 0.5, de 01/12/2026';
+const BANNED = ['PENDENTE', 'PREENCHER', 'A CONFERIR', 'F3-T', 'Minuta redigida', 'minuta', 'proposta', '**', 'landing isolada', 'depende da', 'depende de tarefa', 'Revisão', 'revisão jurídica', 'João', 'Notas da'];
 const pages = [
   { name: 'privacidade', route: 'politica-de-privacidade', html: renderToStaticMarkup(<PrivacyPage />), sections: 13,
     has: ['CNPJ 57.365.327/0001-84', 'contato@mycardap.io', 'conta de cliente do cardap.io', 'Entrar com Google', 'BrasilAPI', 'exclui a conta em &quot;Minha conta&quot;', '2A. Se você faz um pedido pelo cardápio online', 'Nome, CPF ou CNPJ, e-mail, WhatsApp'] },
   { name: 'cookies', route: 'politica-de-cookies', html: renderToStaticMarkup(<CookiesPage />), sections: 6,
     has: ['__Host-cardapio_customer', '__Host-cardapio_google', 'cardapio-online:retomar', 'Hoje não há nenhum.', 'contato@mycardap.io'] },
-  { name: 'termos', route: 'termos-de-uso', html: renderToStaticMarkup(<TermsPage />), sections: 14,
-    has: ['CNPJ 57.365.327/0001-84', 'Básico, R$ 59,00 por mês', 'Essencial, R$ 79,00 por mês', 'o CNPJ e o endereço do restaurante', '7.5. No cardápio online', '12. Privacidade', '14. Lei e foro', 'Feira de Santana/BA'] },
+  { name: 'termos', route: 'termos-de-uso', html: renderToStaticMarkup(<TermsPage />), sections: 22,
+    has: ['CNPJ 57.365.327/0001-84', 'Básico, R$ 59,00 por mês', 'Essencial, R$ 79,00 por mês', '12. Limite de responsabilidade', '22. Transferência do contrato', 'Feira de Santana/BA'] },
+  { name: 'afiliados', route: 'termos-de-afiliados', html: renderToStaticMarkup(<AffiliateTermsPage />), sections: 14,
+    has: ['Termos do Programa de Afiliados', '1. Partes e objeto', '8.3.', 'Feira de Santana/BA'] },
+  { name: 'cliente', route: 'termos-do-cliente', html: renderToStaticMarkup(<CustomerTermsPage />), sections: 14,
+    has: ['Termos de Uso para Clientes', '18 anos ou mais', 'bloquear a sua conta na loja dele', '4 dias úteis', '14. Lei e foro'] },
 ];
 
 describe.each(pages)('página legal: $name', ({ name, route, html, sections, has }) => {
   it('traz a versão e o conteúdo da minuta', () => {
-    expect(html).toContain(name === 'cookies' ? 'Versão 0.4, de 01/12/2026' : name === 'privacidade' ? 'Versão 0.6, de 02/12/2026' : TERMS_VERSION);
+    const versions: Record<string, string> = { cookies: 'Versão 0.4, de 01/12/2026', privacidade: 'Versão 0.10, de 12/12/2026', termos: 'Versão 0.8, de 12/12/2026', afiliados: 'Versão 0.5, de 12/12/2026', cliente: 'Versão 0.3, de 12/12/2026' };
+    expect(html).toContain(versions[name]);
     for (const text of has) expect(html, text).toContain(text);
     expect(html.match(/<h2/g)!.length).toBe(sections);
   });
@@ -32,7 +38,7 @@ describe.each(pages)('página legal: $name', ({ name, route, html, sections, has
 });
 
 describe('termos publicados', () => {
-  it('a seção de limite de responsabilidade, sem texto na minuta, não aparece vazia', () => {
-    expect(pages[2].html).not.toContain('Limite de responsabilidade');
+  it('as notas internas do fim dos Termos do cliente não aparecem', () => {
+    expect(pages[4].html).not.toContain('Origem de cada afirmação');
   });
 });

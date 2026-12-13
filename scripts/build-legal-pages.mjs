@@ -8,42 +8,49 @@ import path from 'node:path';
 
 const LEGAL = process.argv[2] ?? path.resolve('..', 'CARDAPIO-ANFC', 'Anfc-Cardapios', 'docs', 'legal');
 const SCOPE = 'Vale para o site mycardap.io e para o sistema em app.mycardap.io.';
-const DEPENDS = /\n?\*\*\(depende da F3-T\d+\)\*\*/g;
+// Marcações internas das minutas que nunca vão para a página pública:
+//  - "**(depende da F3-Tnn)**" e variações: regra decidida pelo João que o sistema ainda não cumpre. A página
+//    pode ficar na homologação, mas só vai para mycardap.io depois dessas tarefas (trava em
+//    Anfc-Cardapios/docs/TAREFAS.md, D-T8e);
+//  - "**[PENDENTE ...]**", "**[Revisão jurídica ...]**" e "**[A CONFERIR ...]**": notas para o João e para a
+//    revisão jurídica. Uma nota que deixaria a frase incompleta tem troca própria em `swaps`, antes desta limpeza.
+const DEPENDS = /\s*\*\*\([^)]*depende[^)]*\)\*\*/g;
+const NOTES = /\s*\*\*\[(?:PENDENTE|Revisão|A CONFERIR)[^\]]*\]\*\*/g;
+const clean = md => md.replace(DEPENDS, '').replace(NOTES, '');
 
 const DOCS = [
   {
     file: 'politica-de-privacidade.md', route: 'politica-de-privacidade', title: 'Política de Privacidade', component: 'PrivacyPage', first: '## 1. Quem é responsável', sections: 13,
     swaps: [
-      [' **[PENDENTE — revisão\njurídica: país de tratamento e garantia usada para cada um, conforme os termos de cada fornecedor.]**', ''],
       ['Os prazos abaixo são aplicados por uma rotina automática do sistema. **(depende da F3-T29, segunda\nparte, nas linhas que não dizem "Já é automático"; todos os prazos foram confirmados pelo João em 01/12/2026)**',
        'Estes são os prazos que adotamos. A exclusão já é automática nas linhas que dizem isso; nas demais, a\nrotina automática está em implantação.'],
-      [' **[PENDENTE — tarefa F4-T5: descrever as cópias de segurança quando a rotina de backup estiver em operação.]**', ''],
-      [' **[PENDENTE — revisão jurídica: idade mínima para criar a conta de cliente do\ncardápio online, que hoje não é perguntada.]**', ''],
       ['Mudanças relevantes serão avisadas **[PENDENTE: canal]**.', 'As mudanças são publicadas nesta página.'],
-      ['(base proposta: consentimento)', '(base legal: consentimento)'],
+      [' (decisão do João de 12/12/2026)', ''],
+      ['; base proposta: exercício regular de direitos, a confirmar na revisão jurídica)', '; base legal: exercício regular de direitos)'],
+      ['Exercício regular de direitos (a confirmar na revisão jurídica)', 'Exercício regular de direitos'],
     ],
     after: md => md.replaceAll('Base legal proposta', 'Base legal'),
   },
   {
     file: 'politica-de-cookies.md', route: 'politica-de-cookies', title: 'Política de Cookies', component: 'CookiesPage', first: '## 1. O que são', sections: 6,
+    swaps: [],
+  },
+  {
+    file: 'termos-de-uso.md', route: 'termos-de-uso', title: 'Termos de Uso', component: 'TermsPage', first: '## 1. Quem somos', sections: 22,
+    swaps: [],
+  },
+  {
+    file: 'termos-afiliados.md', route: 'termos-de-afiliados', title: 'Termos do Programa de Afiliados', component: 'AffiliateTermsPage', first: '## 1. Partes e objeto', sections: 14,
     swaps: [
-      ['\n**[A CONFERIR no ar: quais cookies aparecem no ambiente publicado, com nome, finalidade e duração,\nantes de publicar esta política.]**', ''],
+      ['Podemos alterar estes Termos, inclusive o percentual, para comissões futuras. **[PENDENTE:\nantecedência e canal do aviso.]** A versão e a data ficam no topo.',
+       'Podemos alterar estes Termos, inclusive o percentual, para comissões futuras. A versão e a data ficam no topo.'],
     ],
   },
   {
-    // As cláusulas marcadas "(depende da F3-Tnn)" são condições decididas pelo João que o sistema ainda
-    // não cumpre: a página pode ficar na homologação, mas só vai para mycardap.io depois dessas tarefas
-    // (trava registrada em Anfc-Cardapios/docs/TAREFAS.md, D-T8e).
-    file: 'termos-de-uso.md', route: 'termos-de-uso', title: 'Termos de Uso', component: 'TermsPage', first: '## 1. Quem somos', sections: 14,
-    swaps: [
-      [' **[PENDENTE: prazo de aviso e de defesa, se houver.]**', ''],
-      ['\n**[PENDENTE: se o João quiser assumir algum compromisso de disponibilidade ou de prazo de resposta do\nsuporte, descrever aqui.]**', ''],
-      // Limite de responsabilidade: a minuta não propõe cláusula sem orientação jurídica; a seção sai e as seguintes sobem um número.
-      ['## 12. Limite de responsabilidade\n\n**[PENDENTE — revisão jurídica: cláusula de limitação de responsabilidade compatível com o Código de\nDefesa do Consumidor e com o porte dos contratantes. A minuta não propõe limite sem orientação\njurídica.]**\n\n', ''],
-      ['## 13. Privacidade', '## 12. Privacidade'], ['## 14. Mudanças nestes Termos', '## 13. Mudanças nestes Termos'], ['## 15. Lei e foro', '## 14. Lei e foro'],
-      ['Mudanças relevantes\nserão avisadas **[PENDENTE: por qual canal e com que antecedência]**; registramos novo aceite quando\na mudança exigir.', 'Registramos novo aceite quando\na mudança exigir.'],
-    ],
-    after: md => { if (!md.match(DEPENDS)) throw new Error('termos: marcações "(depende da F3-Tnn)" não encontradas'); return md.replace(DEPENDS, ''); },
+    file: 'termos-do-cliente.md', route: 'termos-do-cliente', title: 'Termos de Uso para Clientes', component: 'CustomerTermsPage', first: '## 1. Quem somos e para quem valem estes Termos', sections: 14,
+    // As notas do fim do arquivo ("Notas da minuta (não publicar)") ficam de fora.
+    cut: '\n---\n',
+    swaps: [],
   },
 ];
 
@@ -90,11 +97,15 @@ for (const doc of DOCS) {
   if (!version) throw new Error(`${doc.file}: versão não encontrada`);
   if (!md.includes(doc.first)) throw new Error(`${doc.file}: início não encontrado`);
   md = md.slice(md.indexOf(doc.first));
+  if (doc.cut) { if (!md.includes(doc.cut)) throw new Error(`${doc.file}: corte não encontrado`); md = md.slice(0, md.indexOf(doc.cut)); }
   for (const [from, to] of doc.swaps) { if (!md.includes(from)) throw new Error(`${doc.file}: troca sem correspondência: ${from.slice(0, 60)}`); md = md.replace(from, to); }
+  md = clean(md);
   if (doc.after) md = doc.after(md);
-  for (const banned of ['PENDENTE', 'A CONFERIR', 'F3-T', 'F4-T', 'proposta', 'depende da', 'Claude', 'João quiser', '\\*']) if (md.includes(banned)) throw new Error(`${doc.file}: sobrou marcação interna: ${banned}`);
+  for (const banned of ['PENDENTE', 'A CONFERIR', 'Revisão jurídica', 'revisão jurídica', 'F3-T', 'F4-T', 'proposta', 'depende da', 'depende de tarefa', 'Claude', 'João', 'minuta', '[']) if (md.includes(banned)) throw new Error(`${doc.file}: sobrou marcação interna: ${banned}`);
+  if (process.env.LEGAL_DUMP) fs.writeFileSync(path.join(process.env.LEGAL_DUMP, doc.file), md);
   const sections = sectionsOf(md);
   if (sections.length !== doc.sections) throw new Error(`${doc.file}: ${sections.length} seções, esperadas ${doc.sections}`);
+  fs.mkdirSync(path.resolve('src', 'app', doc.route), { recursive: true });
   fs.writeFileSync(path.resolve('src', 'app', doc.route, 'page.tsx'), `// GERADO por scripts/build-legal-pages.mjs a partir de
 // Anfc-Cardapios/docs/legal/${doc.file} (versão ${version[1]}). Não edite à mão: mude a minuta e gere de novo.
 import type { Metadata } from 'next';

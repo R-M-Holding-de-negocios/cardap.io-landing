@@ -117,6 +117,8 @@ export default function Footer() {
             <Link href="/termos-de-uso" className="hover:text-ink">Termos de Uso</Link>
             <Link href="/politica-de-privacidade" className="hover:text-ink">Privacidade</Link>
             <Link href="/politica-de-cookies" className="hover:text-ink">Cookies</Link>
+            <Link href="/termos-do-cliente" className="hover:text-ink">Termos do cliente</Link>
+            <Link href="/termos-de-afiliados" className="hover:text-ink">Termos de afiliados</Link>
             <CookiePreferencesButton />
           </div>
         </div>
