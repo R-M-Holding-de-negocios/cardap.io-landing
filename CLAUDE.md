@@ -1,6 +1,6 @@
 # cardap.io — landing (guia para agentes)
 
-Atualizado em 25/11/2026.
+Atualizado em 14/12/2026.
 
 Esta pasta é o **site** do cardap.io, servido em `mycardap.io`: página inicial,
 `/cadastro`, `/parceiros`, `/partner` (portal do afiliado) e `/admin` (admin da
@@ -21,15 +21,21 @@ Leia o `CLAUDE.md` de lá antes de trabalhar aqui. As regras valem para as duas 
 
 - **Destino de publicação: VPS**, com `next start`, atrás de Cloudflare Tunnel. A
   Vercel deixa de ser usada (decisão do João em 25/11/2026).
-- **Sem trial.** Afiliados ativos desde o lançamento. Plano Pro aparece como "em breve".
+- **Sem trial.** Afiliados ativos desde o lançamento.
+- **Os três planos são contratáveis** (Básico, Essencial e Pro, só mensal), por
+  decisão do João em 03/12/2026. O Pro não é mais "em breve" e a lista de espera
+  foi apagada em 08/12/2026. O site só vai ao ar quando tudo do Pro estiver pronto.
 - **Segurança entre rotas é requisito.** Público, afiliado e admin são identidades
   separadas: cada proxy só encaminha os caminhos e o cookie da sua área; nenhum
   cookie com `Domain`; proteção de página sempre no servidor. Ver ESCOPO seção 4.6
   e tarefa F2-T7. Não afrouxar listas de caminhos nem conferência de origem.
 - `.saas-work/` contém cópias antigas do SaaS, segredos e backups locais.
   **Não editar, não ler `secrets/` nem `backups/`, não commitar.** Será arquivada (tarefa F0-T6).
-- Os textos de Termos, Privacidade e Cookies estão desatualizados e com
-  `[PREENCHER]`. O conteúdo vem do João e do advogado; não redigir texto jurídico.
+- **Texto legal só pela tarefa F3-T8** (minutas redigidas pelo Claude, modelo
+  Fable). As páginas `/termos-de-uso`, `/termos-do-cliente`, `/termos-de-afiliados`,
+  `/politica-de-privacidade` e `/politica-de-cookies` estão nas versões de
+  12/12/2026. Fatos da empresa e condições comerciais vêm do João; nunca inventar.
+  Fora dessa tarefa, não redigir nem alterar texto jurídico.
 
 ## Como rodar
 
