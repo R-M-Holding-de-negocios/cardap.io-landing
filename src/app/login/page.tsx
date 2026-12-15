@@ -6,7 +6,7 @@ export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-cream px-5 py-10 text-ink sm:py-16">
+    <main className="presentation-theme site-theme min-h-screen bg-cream px-5 py-10 text-ink sm:py-16">
       <section className="mx-auto max-w-xl rounded-3xl border border-outline bg-white p-8 shadow-card sm:p-12">
         <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-2xl bg-peach text-action"><LockKeyhole className="h-6 w-6" /></div>
         <p className="text-sm font-bold uppercase tracking-wider text-action">cardap.io</p>

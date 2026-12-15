@@ -2,9 +2,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CookiePreferencesButton from '@/components/public/CookiePreferencesButton';
 import { productUrl, signupUrl } from '@/lib/product-url';
+import '@/app/landing.css';
 
-/** Rodapé da página inicial: só links que existem. */
-export default function LandingFooter() {
+/** Rodapé do site: só links que existem. `home`: ver LandingHeader. */
+export default function LandingFooter({ home = false }: { home?: boolean }) {
+  const base = home ? '' : '/';
   return (
     <footer className="lp-footer">
       <div className="lp-wrap">
@@ -15,11 +17,11 @@ export default function LandingFooter() {
           </div>
           <nav aria-label="Página">
             <h2>Página</h2>
-            <a href="#cardapio">Cardápio</a>
-            <a href="#atendimento">Atendimento</a>
-            <a href="#gestao">Gestão</a>
-            <a href="#planos">Planos</a>
-            <a href="#duvidas">Dúvidas</a>
+            <a href={`${base}#cardapio`}>Cardápio</a>
+            <a href={`${base}#atendimento`}>Atendimento</a>
+            <a href={`${base}#gestao`}>Gestão</a>
+            <a href={`${base}#planos`}>Planos</a>
+            <a href={`${base}#duvidas`}>Dúvidas</a>
           </nav>
           <nav aria-label="Acesso">
             <h2>Acesso</h2>

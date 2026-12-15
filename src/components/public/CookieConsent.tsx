@@ -49,7 +49,8 @@ export default function CookieConsent() {
 
   if (!ready || !open) return null;
   return (
-    <section aria-label="Preferências de privacidade" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border-2 border-orange-300 bg-cream p-4 text-ink shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 sm:max-w-[400px] sm:p-5" role="region">
+    <div className="presentation-theme site-theme contents">
+    <section aria-label="Preferências de privacidade" className="fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-3xl rounded-2xl border border-outline bg-white p-4 text-ink shadow-2xl sm:inset-x-auto sm:bottom-6 sm:right-6 sm:mx-0 sm:max-w-[400px] sm:p-5" role="region">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-black sm:text-lg">Privacidade e armazenamento</h2>
@@ -71,5 +72,6 @@ export default function CookieConsent() {
           : <button type="button" onClick={() => setCustomizing(true)} className="min-h-11 flex-1 whitespace-nowrap rounded-full border border-outline px-3 py-2 text-[13px] sm:px-4 sm:text-base font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">Personalizar</button>}
       </div>
     </section>
+    </div>
   );
 }

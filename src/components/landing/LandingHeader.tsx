@@ -5,17 +5,22 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
 import { productUrl, signupUrl } from '@/lib/product-url';
+import '@/app/landing.css';
 
 const LINKS = [
-  { href: '#cardapio', label: 'Cardápio' },
-  { href: '#atendimento', label: 'Atendimento' },
-  { href: '#gestao', label: 'Gestão' },
-  { href: '#planos', label: 'Planos' },
-  { href: '#duvidas', label: 'Dúvidas' },
+  { id: 'cardapio', label: 'Cardápio' },
+  { id: 'atendimento', label: 'Atendimento' },
+  { id: 'gestao', label: 'Gestão' },
+  { id: 'planos', label: 'Planos' },
+  { id: 'duvidas', label: 'Dúvidas' },
 ];
 
-/** Cabeçalho fixo da página inicial. No celular os links ficam num menu recolhível. */
-export default function LandingHeader() {
+/**
+ * Cabeçalho fixo do site. No celular os links ficam num menu recolhível.
+ * `home`: na página inicial as âncoras rolam a própria página; nas outras, voltam para ela.
+ */
+export default function LandingHeader({ home = false }: { home?: boolean }) {
+  const base = home ? '' : '/';
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -41,7 +46,7 @@ export default function LandingHeader() {
           <Image src="/logo-cardapio-dark.png" alt="cardap.io" width={108} height={36} loading="eager" />
         </Link>
         <nav className="lp-nav" aria-label="Seções da página">
-          {LINKS.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}
+          {LINKS.map(link => <a key={link.id} href={`${base}#${link.id}`}>{link.label}</a>)}
         </nav>
         <div className="lp-header-actions">
           <Link href={productUrl('/login')} className="lp-link-quiet">Entrar</Link>
@@ -54,7 +59,7 @@ export default function LandingHeader() {
       </div>
       <div id="lp-menu" className="lp-menu" hidden={!open}>
         <nav className="lp-wrap" aria-label="Menu">
-          {LINKS.map(link => <a key={link.href} href={link.href} onClick={close}>{link.label}</a>)}
+          {LINKS.map(link => <a key={link.id} href={`${base}#${link.id}`} onClick={close}>{link.label}</a>)}
           <Link href={productUrl('/login')} onClick={close}>Entrar</Link>
           <Link href={signupUrl()} onClick={close} className="lp-btn lp-btn-primary">Começar agora</Link>
         </nav>

@@ -93,7 +93,7 @@ export default function HomePage() {
   return (
     <div className="lp">
       <a href="#conteudo" className="lp-skip">Ir para o conteúdo</a>
-      <LandingHeader />
+      <LandingHeader home />
       <main id="conteudo">
 
         {/* Abertura */}
@@ -239,7 +239,7 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-      <LandingFooter />
+      <LandingFooter home />
     </div>
   );
 }
