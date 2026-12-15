@@ -52,7 +52,7 @@ const PLANS = [
   {
     id: 'essential',
     name: 'Essencial',
-    price: 'R$ 79',
+    price: 'R$ 89',
     description: 'Para oferecer mais opções de cardápio e acompanhar o atendimento da equipe.',
     features: [
       'Tudo do Básico',
@@ -67,7 +67,7 @@ const PLANS = [
   {
     id: 'pro',
     name: 'Pro',
-    price: 'R$ 149',
+    price: 'R$ 129',
     description: 'Para vender também pelo seu próprio delivery e conectar tudo à gestão.',
     features: [
       'Tudo do Essencial',

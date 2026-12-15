@@ -5,8 +5,8 @@ import { promotionSummary, type SignupPromotion } from '@/lib/signup-promotion';
 
 const plans = [
   { planId: 'basic', fullCents: 5900, discountedCents: 4720 },
-  { planId: 'essential', fullCents: 7900, discountedCents: 6320 },
-  { planId: 'pro', fullCents: 14900, discountedCents: 11920 },
+  { planId: 'essential', fullCents: 8900, discountedCents: 7120 },
+  { planId: 'pro', fullCents: 12900, discountedCents: 10320 },
 ];
 const promo = (over: Partial<SignupPromotion> = {}): SignupPromotion => ({ trialDays: 14, discountPercent: 20, discountMonths: 2, validUntil: null, plans, ...over });
 const text = (lines: string[]) => lines.join(' ').replace(/ /g, ' ');
@@ -15,7 +15,7 @@ describe('promoção no cadastro', () => {
   it('teste grátis e desconto, com o preço de cada fase e o preço cheio depois', () => {
     const summary = promotionSummary(promo(), 'essential')!;
     expect(summary.title).toBe('Promoção aplicada pelo código');
-    expect(text(summary.lines)).toBe('14 dias grátis. Nada é cobrado agora. Um teste grátis por CPF/CNPJ. R$ 63,20 nas 2 primeiras mensalidades (20% de desconto). Depois, R$ 79,00/mês.');
+    expect(text(summary.lines)).toBe('14 dias grátis. Nada é cobrado agora. Um teste grátis por CPF/CNPJ. R$ 71,20 nas 2 primeiras mensalidades (20% de desconto). Depois, R$ 89,00/mês.');
   });
   it('o desconto vale no Pix e no cartão (decisão revista em 27/11/2026), sem aviso de forma de pagamento', () => {
     for (const planId of ['basic', 'essential']) expect(text(promotionSummary(promo(), planId)!.lines)).not.toMatch(/Pix|cartão/i);

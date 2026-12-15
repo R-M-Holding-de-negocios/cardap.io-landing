@@ -9,5 +9,5 @@ it('o cadastro oferece Básico, Essencial e Pro, e nenhum fica em breve', () => 
   for (const plano of ["id:'basic'", "id:'essential'", "id:'pro'"]) expect(form).toContain(plano);
   expect(form).not.toContain('comingSoon:true');
   // O preço do Pro é a fonte de verdade do projeto principal (billing-plans.ts e billing.ts).
-  expect(form).toContain('R$ 149');
+  expect(form).toContain('R$ 129');
 });

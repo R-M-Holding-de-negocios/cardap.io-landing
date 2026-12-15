@@ -23,7 +23,7 @@ describe('página inicial: estrutura do briefing', () => {
     const order = ['id="cardapio"', 'id="atendimento"', 'id="gestao"', 'id="planos"', 'id="duvidas"'].map(id => page.indexOf(id));
     for (const at of order) expect(at).toBeGreaterThan(0);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
-    for (const text of ['R$ 59', 'R$ 79', 'R$ 149', 'planSignupUrl(']) expect(page).toContain(text);
+    for (const text of ['R$ 59', 'R$ 89', 'R$ 129', 'planSignupUrl(']) expect(page).toContain(text);
   });
 
   it('sem ambiente público de demonstração: o segundo botão leva aos modelos e não existe seção de demonstração', () => {

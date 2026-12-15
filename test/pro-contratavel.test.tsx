@@ -1,5 +1,5 @@
 // Plano Pro contratável no site (decisão do João em 03/12/2026, que reabre a decisão 5 de 25/11):
-// o site só vai ao ar quando o Pro estiver pronto, então ele é um plano normal, R$ 149 por mês.
+// o site só vai ao ar quando o Pro estiver pronto, então ele é um plano normal, R$ 129 por mês.
 // A lista de espera saiu em 08/12/2026: todos os nomes nela eram contas de teste do João, e ele mandou apagar.
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ describe('Pro contratável no site', () => {
   it('o cadastro mostra o Pro escolhível, e o link /cadastro?plan=pro já abre nele', () => {
     const form = readFileSync('src/app/cadastro/RegistrationForm.tsx', 'utf8');
     expect(form).toContain("requestedPlan==='basic'||requestedPlan==='pro'?requestedPlan:'essential'");
-    expect(form).toContain("name:'Pro',price:'R$ 149'");
+    expect(form).toContain("name:'Pro',price:'R$ 129'");
     expect(form).not.toContain('comingSoon:true');
   });
   it('a página inicial leva o Pro ao cadastro, sem lista de espera', () => {

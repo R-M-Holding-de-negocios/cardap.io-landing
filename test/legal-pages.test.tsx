@@ -15,7 +15,7 @@ const pages = [
   { name: 'cookies', route: 'politica-de-cookies', html: renderToStaticMarkup(<CookiesPage />), sections: 6,
     has: ['__Host-cardapio_customer', '__Host-cardapio_google', 'cardapio-online:retomar', 'Hoje não há nenhum.', 'contato@mycardap.io'] },
   { name: 'termos', route: 'termos-de-uso', html: renderToStaticMarkup(<TermsPage />), sections: 22,
-    has: ['CNPJ 57.365.327/0001-84', 'Básico, R$ 59,00 por mês', 'Essencial, R$ 79,00 por mês', '12. Limite de responsabilidade', '22. Transferência do contrato', 'Feira de Santana/BA'] },
+    has: ['CNPJ 57.365.327/0001-84', 'Básico, R$ 59,00 por mês', 'Essencial, R$ 89,00 por mês', '12. Limite de responsabilidade', '22. Transferência do contrato', 'Feira de Santana/BA'] },
   { name: 'afiliados', route: 'termos-de-afiliados', html: renderToStaticMarkup(<AffiliateTermsPage />), sections: 14,
     has: ['Termos do Programa de Afiliados', '1. Partes e objeto', '8.3.', 'Feira de Santana/BA'] },
   { name: 'cliente', route: 'termos-do-cliente', html: renderToStaticMarkup(<CustomerTermsPage />), sections: 14,
@@ -24,7 +24,7 @@ const pages = [
 
 describe.each(pages)('página legal: $name', ({ name, route, html, sections, has }) => {
   it('traz a versão e o conteúdo da minuta', () => {
-    const versions: Record<string, string> = { cookies: 'Versão 0.4, de 01/12/2026', privacidade: 'Versão 0.10, de 12/12/2026', termos: 'Versão 0.8, de 12/12/2026', afiliados: 'Versão 0.5, de 12/12/2026', cliente: 'Versão 0.3, de 12/12/2026' };
+    const versions: Record<string, string> = { cookies: 'Versão 0.4, de 01/12/2026', privacidade: 'Versão 0.10, de 12/12/2026', termos: 'Versão 0.9, de 15/12/2026', afiliados: 'Versão 0.5, de 12/12/2026', cliente: 'Versão 0.3, de 12/12/2026' };
     expect(html).toContain(versions[name]);
     for (const text of has) expect(html, text).toContain(text);
     expect(html.match(/<h2/g)!.length).toBe(sections);

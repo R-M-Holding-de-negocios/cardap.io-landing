@@ -19,8 +19,8 @@ const ADDRESS_LABELS:[AddressField,string,string][]=[['street','Rua','Rua das Fl
 
 const plans=[
   {id:'basic',name:'Básico',price:'R$ 59',description:'Cardápio digital e pedidos das mesas.',comingSoon:false},
-  {id:'essential',name:'Essencial',price:'R$ 79',description:'Cardápio, atendimento e relatórios.',comingSoon:false},
-  {id:'pro',name:'Pro',price:'R$ 149',description:'Atendimento, delivery próprio e gestão do restaurante.',comingSoon:false},
+  {id:'essential',name:'Essencial',price:'R$ 89',description:'Cardápio, atendimento e relatórios.',comingSoon:false},
+  {id:'pro',name:'Pro',price:'R$ 129',description:'Atendimento, delivery próprio e gestão do restaurante.',comingSoon:false},
 ] as const;
 export type SignupPlan=(typeof plans)[number]['id'];
 type PaymentMethod='PIX'|'CREDIT_CARD';

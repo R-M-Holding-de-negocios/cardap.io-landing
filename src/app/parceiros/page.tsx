@@ -21,7 +21,7 @@ import { cpfCnpjProblem } from '@/lib/cpf-cnpj';
 
 export default function ParceirosPage() {
   const [restaurantsReferred, setRestaurantsReferred] = useState(15);
-  const avgPlanPrice = 149;
+  const avgPlanPrice = 129;
 
   const monthlyCommission = Math.round(restaurantsReferred * avgPlanPrice * 0.20 * 100) / 100;
   const annualCommission = monthlyCommission * 12;
@@ -154,7 +154,7 @@ export default function ParceirosPage() {
                 <p className="text-sm text-muted">
                   Arraste para simular o número de restaurantes da sua região usando o Cardap.io.
                 </p>
-                <p className="text-sm text-muted">Exemplo com plano Pro de R$ 149 por mês. A simulação usa 20% do preço antes das taxas; a comissão real usa o valor líquido recebido e pode ser menor. O repasse exige dois restaurantes válidos e sai no dia 10 do mês seguinte ao pagamento.</p>
+                <p className="text-sm text-muted">Exemplo com plano Pro de R$ 129 por mês. A simulação usa 20% do preço antes das taxas; a comissão real usa o valor líquido recebido e pode ser menor. O repasse exige dois restaurantes válidos e sai no dia 10 do mês seguinte ao pagamento.</p>
               </div>
 
               {/* Slider */}
