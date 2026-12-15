@@ -16,7 +16,7 @@ export default function LandingFooter({ home = false }: { home?: boolean }) {
             <p>Cardápio digital, atendimento do salão e gestão do restaurante.</p>
           </div>
           <nav aria-label="Página">
-            <h2>Página</h2>
+            <p className="lp-footer-title">Página</p>
             <a href={`${base}#cardapio`}>Cardápio</a>
             <a href={`${base}#atendimento`}>Atendimento</a>
             <a href={`${base}#gestao`}>Gestão</a>
@@ -24,13 +24,13 @@ export default function LandingFooter({ home = false }: { home?: boolean }) {
             <a href={`${base}#duvidas`}>Dúvidas</a>
           </nav>
           <nav aria-label="Acesso">
-            <h2>Acesso</h2>
+            <p className="lp-footer-title">Acesso</p>
             <Link href={productUrl('/login')}>Entrar no sistema</Link>
             <Link href={signupUrl()}>Criar conta</Link>
             <Link href={productUrl('/atendimento')}>Suporte</Link>
           </nav>
           <nav aria-label="Parceiros">
-            <h2>Parceiros</h2>
+            <p className="lp-footer-title">Parceiros</p>
             <Link href="/parceiros">Programa de parceiros</Link>
             <Link href="/partner/login">Portal do parceiro</Link>
           </nav>

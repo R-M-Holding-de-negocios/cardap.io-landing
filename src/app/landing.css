@@ -270,7 +270,7 @@
 .lp-footer-top { display: grid; gap: 36px; }
 .lp-footer-top > div p { max-width: 300px; margin-top: 16px; }
 .lp-footer-top > div img { width: 120px; }
-.lp-footer .lp-footer-top h2 { margin-bottom: 6px; color: var(--lp-text); font-size: 14px; letter-spacing: 0.06em; line-height: 1.4; text-transform: uppercase; }
+.lp-footer .lp-footer-top .lp-footer-title { margin-bottom: 6px; font-weight: 700; color: var(--lp-text); font-size: 14px; letter-spacing: 0.06em; line-height: 1.4; text-transform: uppercase; }
 .lp-footer nav a, .lp-footer nav button { display: flex; align-items: center; min-height: 44px; color: var(--lp-muted); transition: color 180ms ease; }
 .lp-footer nav a:hover, .lp-footer-bottom nav button:hover { color: var(--lp-text); }
 .lp-footer-bottom { display: flex; flex-direction: column; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--lp-line); font-size: 14px; }
