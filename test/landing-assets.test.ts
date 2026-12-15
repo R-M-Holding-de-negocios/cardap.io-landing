@@ -56,12 +56,12 @@ describe('TDD: Background Cênico & Despojado com Ícones Pastel', () => {
     expect(sceneryContent).toContain('rotate');
   });
 
-  // 03/12: a cena do topo saiu de page.tsx e virou HeroShowcase, levando parte dos ícones com
-  // ela. O que importa continua valendo: a página inicial usa os ícones pastel como cenário.
-  it('deve garantir que a página inicial usa os ícones como cenário decorativo', () => {
-    const composicao = ['src/app/page.tsx', 'src/components/public/HeroShowcase.tsx']
-      .map(arquivo => fs.readFileSync(path.join(process.cwd(), ...arquivo.split('/')), 'utf-8')).join(' ');
-    for (const icone of ['bell', 'pizza', 'drink', 'chef', 'menu'])
-      expect(composicao, icone).toContain(`LANDING_ICONS.${icone}.src`);
+  // 14/12/2026: a página inicial foi refeita pelo briefing do João (assets/landing-cardapio.md) e
+  // passou a mostrar só capturas do sistema real. Os ícones pastel deixaram de ser cenário dela;
+  // a lista continua existindo para as outras páginas.
+  it('a página inicial não usa mais os ícones pastel como cenário', () => {
+    const pagina = fs.readFileSync(path.join(process.cwd(), 'src', 'app', 'page.tsx'), 'utf-8');
+    expect(pagina).not.toContain('LANDING_ICONS');
+    expect(pagina).toContain('/landing/pedidos-notebook.webp');
   });
 });

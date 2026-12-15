@@ -1,334 +1,245 @@
-'use client';
-
-import React from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
-import Navbar from '@/components/public/Navbar';
-import Footer from '@/components/public/Footer';
-import LiveDemoSimulator from '@/components/public/LiveDemoSimulator';
-import ProductPreview from '@/components/public/ProductPreview';
-import LandingThemeProvider from '@/components/public/LandingThemeProvider';
-import MenuTemplateThumb from '@/components/public/MenuTemplateThumb';
-import HeroShowcase from '@/components/public/HeroShowcase';
-import Appear from '@/components/public/Appear';
-import { LANDING_ICONS } from '@/lib/landing-assets';
+import Link from 'next/link';
+import { ArrowRight, BellRing, Boxes, Check, CircleCheck, ClipboardList, Plus, ReceiptText, Tv, Users } from 'lucide-react';
+import LandingHeader from '@/components/landing/LandingHeader';
+import LandingFooter from '@/components/landing/LandingFooter';
+import MenuShowcase from '@/components/landing/MenuShowcase';
+import ManagementTabs from '@/components/landing/ManagementTabs';
 import { planSignupUrl, signupUrl, type PlanId } from '@/lib/product-url';
-import { Sparkles, ArrowRight, CheckCircle2, QrCode, Smartphone, Tv, HelpCircle, Utensils, ClipboardList, Users, ShoppingBag, Heart, KeyRound, BarChart3, Clock } from 'lucide-react';
+import './landing.css';
 
-// Os oito modelos e em que plano cada um entra. Nomes e descrições resumidos de
-// `frontend/src/lib/menu-templates.ts` no repositório do sistema: não inventar modelo nem plano.
-const MENU_TEMPLATES = [
-  { id: 'cinema', name: 'Cinema', plan: 'Básico', text: 'Preto e cobre, destaques em vídeo e fileiras de pôsteres por categoria.' },
-  { id: 'imersivo', name: 'Imersivo', plan: 'Básico', text: 'Fotos e vídeos em destaque, com feed vertical e o catálogo completo.' },
-  { id: 'editorial', name: 'Editorial', plan: 'Básico', text: 'Duas colunas, fundo creme, títulos serifados e vídeo dos pratos.' },
-  { id: 'vitrine', name: 'Vitrine', plan: 'Básico', text: 'Marfim e verde-oliva, com carrossel em vídeo e catálogo completo.' },
-  { id: 'crush', name: 'Crush', plan: 'Essencial', text: 'Cartas sobrepostas em preto fosco, exploradas por gestos.' },
-  { id: 'passarela', name: 'Passarela', plan: 'Essencial', text: 'Branco, preto e vermelho, com busca e grade de fotos e vídeos.' },
-  { id: 'conversas', name: 'Conversas & Status', plan: 'Essencial', text: 'Categorias como conversas e produtos em mensagens, com destaques nos status.' },
-  { id: 'reels', name: 'Reels', plan: 'Essencial', text: 'Vídeos em tela cheia: curtir o prato, ou tocar duas vezes, põe ele no carrinho.' },
+// Página inicial do site, refeita pelo briefing do João de 14/12/2026 (assets/landing-cardapio.md).
+// Tudo o que aparece nas imagens é o sistema real, com o restaurante de demonstração: os números
+// das telas são exemplo da interface, não resultado comercial do cardap.io.
+
+// Avisos ilustrativos ao redor do celular do garçom. Não vêm de nenhum evento do sistema.
+const NOTICES = [
+  { Icon: BellRing, text: 'Mesa 04 chamou o garçom' },
+  { Icon: ReceiptText, text: 'Mesa 08 pediu a conta' },
+  { Icon: CircleCheck, text: 'Pedido entregue' },
 ];
 
-const faqs = [
-  { q: 'O cliente precisa instalar um aplicativo?', a: 'Não. O cardápio abre no navegador do celular quando ele lê o QR Code da mesa ou aproxima o celular da etiqueta NFC.' },
-  { q: 'Como funciona o modelo em vídeos?', a: 'É o modelo Reels. Os pratos passam como vídeos e, ao curtir um deles (no botão ou com dois toques na tela), o prato entra no carrinho. Esse modelo está nos planos Essencial e Pro.' },
-  { q: 'O cliente pode errar o preço ou mudar o valor?', a: 'Não. O preço do pedido é calculado no servidor, a partir do cardápio cadastrado. O celular do cliente só diz quais itens ele quer.' },
-  { q: 'Minha equipe precisa de senha para usar?', a: 'O dono e o gerente entram com e-mail e senha. Garçons e equipe entram com um PIN, sem senha, e veem apenas a fila de atendimento.' },
-  { q: 'O sistema processa o pagamento da mesa?', a: 'Não. O cliente pode pedir a conta pelo cardápio, e o pagamento é recebido e registrado pela equipe, como já é feito hoje.' },
-  { q: 'Consigo ver como foi o movimento?', a: 'Sim. O painel tem relatórios por período ou por turno, e você baixa os dados em CSV para abrir no Excel.' },
+// O que cada recurso faz e em que plano ele entra (frontend/src/lib/billing-plans.ts, no sistema).
+const FEATURES = [
+  { Icon: Boxes, title: 'Estoque', plan: 'Plano Pro', text: 'Acompanhe a baixa de ingredientes e veja o que precisa repor.' },
+  { Icon: ClipboardList, title: 'Fichas técnicas', plan: 'Plano Pro', text: 'Consulte os ingredientes e o custo de cada prato.' },
+  { Icon: Users, title: 'Equipe e permissões', plan: '', text: 'Defina o que cada pessoa pode acessar.' },
+  { Icon: Tv, title: 'Modo TV', plan: 'Planos Essencial e Pro', text: 'Deixe os chamados do salão à vista da equipe.' },
+];
+// Exemplo do que a tela de estoque mostra, com insumos do restaurante de demonstração.
+const STOCK_EXAMPLE = [
+  { name: 'Tomate', status: 'Repor', low: true },
+  { name: 'Cogumelos frescos', status: 'Repor', low: true },
+  { name: 'Pão brioche', status: 'Em dia', low: false },
+];
+
+// Preços, descrições e recursos copiados da fonte oficial: BILLING_PLANS, no repositório do sistema.
+const PLANS = [
+  {
+    id: 'basic',
+    name: 'Básico',
+    price: 'R$ 59',
+    description: 'Para organizar o cardápio digital e receber pedidos das mesas.',
+    features: [
+      'Cardápio acessado por QR Code ou NFC',
+      'Modelos Cinema, Imersivo, Editorial e Vitrine',
+      'Cadastro de categorias e produtos',
+      'Fotos, vídeos e controle de disponibilidade dos produtos',
+      'Pedidos enviados ao painel do restaurante',
+    ],
+    action: 'Continuar com o Básico',
+  },
+  {
+    id: 'essential',
+    name: 'Essencial',
+    price: 'R$ 79',
+    description: 'Para oferecer mais opções de cardápio e acompanhar o atendimento da equipe.',
+    features: [
+      'Tudo do Básico',
+      'Modelos Crush, Passarela, Conversas & Status e Reels',
+      'Chamadas de garçom e solicitações de conta',
+      'Fila de atendimento no celular da equipe e na TV',
+      'Relatórios por período ou turno',
+      'Exportação de relatórios em CSV',
+    ],
+    action: 'Continuar com o Essencial',
+  },
+  {
+    id: 'pro',
+    name: 'Pro',
+    price: 'R$ 149',
+    description: 'Para vender também pelo seu próprio delivery e conectar tudo à gestão.',
+    features: [
+      'Tudo do Essencial',
+      'Cardápio online próprio, com entrega e retirada',
+      'Pedidos do delivery no painel, com acompanhamento para o cliente',
+      'Controle de estoque e inventários',
+      'Cadastro e acompanhamento de fornecedores',
+      'Pedidos de compra, recebimentos e devoluções',
+    ],
+    action: 'Continuar com o Pro',
+  },
+];
+
+const FAQS = [
+  { q: 'Como o cliente acessa o cardápio?', a: 'Ele lê o QR Code da mesa ou aproxima o celular da etiqueta NFC. O cardápio abre no navegador, sem instalar aplicativo.' },
+  { q: 'Como a equipe recebe os chamados das mesas?', a: 'Pedido, chamada de garçom e pedido de conta entram na mesma fila, por ordem de espera. Nos planos Essencial e Pro, a fila aparece também na TV e no celular do garçom, que entra com um PIN.' },
+  { q: 'Posso personalizar a aparência do cardápio?', a: 'Sim. São 8 modelos de cardápio, e você troca o modelo e as cores no painel quando quiser. O Básico traz quatro modelos; o Essencial e o Pro trazem os oito.' },
+  { q: 'Como acompanho os pedidos online?', a: 'No plano Pro, sua loja ganha um link próprio para entrega e retirada. Os pedidos chegam ao painel separados por etapa: novos, aceitos, em preparo e prontos para sair.' },
+  { q: 'Quais informações aparecem nos relatórios?', a: 'Nos planos Essencial e Pro: vendas, número de pedidos, ticket médio e tempo de atendimento, por período ou por turno, com exportação em CSV. Com as fichas técnicas do plano Pro, aparece também o custo dos pratos vendidos.' },
 ];
 
 export default function HomePage() {
   return (
-    <LandingThemeProvider>
-      <Navbar />
-      <main className="flex-1 relative">
+    <div className="lp">
+      <a href="#conteudo" className="lp-skip">Ir para o conteúdo</a>
+      <LandingHeader />
+      <main id="conteudo">
 
-        {/* 1. Abertura: o produto aparece aqui, não só na sexta seção */}
-        <section className="relative overflow-hidden border-b border-outline bg-cream py-14 sm:py-20 lg:py-24">
-          <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-12 px-5 sm:px-6 lg:grid-cols-[1.02fr_.98fr] lg:px-8">
-            <Appear className="relative z-10 max-w-2xl">
-              <p className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 text-xs font-bold leading-snug text-action shadow-sm sm:text-sm">
-                <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Cardápio digital, pedidos na mesa e atendimento do salão</span>
-              </p>
-              <h1 className="max-w-[760px] text-4xl font-black leading-[1.04] tracking-tight text-ink sm:text-6xl lg:text-7xl">O cliente pede do celular. O pedido chega <span className="hero-mark px-1 text-action">na hora<span aria-hidden="true" /></span>.</h1>
-              <p className="mt-6 max-w-[610px] text-lg font-medium leading-relaxed text-muted sm:text-xl">Ele lê o QR Code da mesa, escolhe os pratos e envia. O pedido aparece no painel, no celular do garçom e na TV, junto com as chamadas de garçom e os pedidos de conta.</p>
-              <div className="mt-8 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <Link href={signupUrl()} className="inline-flex min-h-12 w-full items-center justify-center gap-3 whitespace-nowrap rounded-full bg-action px-7 py-3.5 text-base font-extrabold text-ink shadow-card transition-all sm:w-auto"><Sparkles className="h-5 w-5 shrink-0" /><span>Criar meu cardápio</span><ArrowRight className="h-5 w-5 shrink-0" /></Link>
-                <Link href="#como-funciona" className="hero-secondary inline-flex min-h-12 w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border border-outline bg-white px-6 py-3 text-base font-bold text-muted transition-all hover:bg-peach sm:w-auto"><Smartphone className="h-5 w-5 shrink-0 text-action" /><span>Veja como funciona</span></Link>
+        {/* Abertura */}
+        <section className="lp-hero">
+          <div className="lp-wrap">
+            <div className="lp-hero-copy">
+              <h1>Seu restaurante inteiro.<br className="lp-wide-only" /> Em uma única plataforma.</h1>
+              <p>Do pedido no celular ao controle do estoque, acompanhe o salão, as entregas e as vendas em um só lugar.</p>
+              <div className="lp-actions">
+                <Link href={signupUrl()} className="lp-btn lp-btn-primary">Começar agora<ArrowRight aria-hidden="true" /></Link>
+                <a href="#cardapio" className="lp-btn lp-btn-ghost">Ver modelos de cardápio</a>
               </div>
-              <p className="mt-5 text-sm font-semibold text-muted">A partir de R$ 59 por mês. Sem taxa por pedido e sem comissão sobre a sua venda.</p>
-            </Appear>
-
-            {/* A cena do produto: o feed passa, a curtida põe no carrinho e o pedido chega à equipe */}
-            <HeroShowcase />
-          </div>
-        </section>
-
-        {/* Faixa: quatro frases concretas, sem efeito competindo com o conteúdo */}
-        <div className="border-b border-outline bg-peach">
-          <ul className="mx-auto grid max-w-[1120px] grid-cols-1 gap-x-8 gap-y-3 px-5 py-6 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
-            {[
-              { Icon: QrCode, text: 'Abre pelo QR Code, sem aplicativo' },
-              { Icon: Utensils, text: '8 modelos de cardápio, um deles em vídeos' },
-              { Icon: Tv, text: 'Pedido em tempo real no painel, no garçom e na TV' },
-              { Icon: Clock, text: 'Cancele quando quiser, pelo próprio painel' },
-            ].map(({ Icon, text }) => (
-              <li key={text} className="flex items-start gap-2.5 text-sm font-bold leading-snug text-ink"><Icon className="mt-0.5 h-4 w-4 shrink-0 text-action" aria-hidden="true" /><span>{text}</span></li>
-            ))}
-          </ul>
-        </div>
-
-        {/* 2. Como funciona */}
-        <section id="como-funciona" className="py-14 sm:py-20">
-          <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
-            <Appear className="mb-10 max-w-3xl">
-              <span className="mb-3 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Como funciona</span>
-              <h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Do QR Code da mesa até a cozinha</h2>
-            </Appear>
-            <div className="grid grid-cols-1 gap-0 border-b border-t border-orange-200 md:grid-cols-3">
-              {[
-                { Icon: QrCode, title: 'O cliente lê o QR Code da mesa', text: 'Aponta a câmera ou aproxima o celular da etiqueta NFC. O cardápio abre no navegador, sem baixar nada e sem criar conta.' },
-                { Icon: Heart, title: 'Escolhe e monta a mesa dele', text: 'No modelo em vídeos, curtir um prato já põe ele no carrinho. Nos outros modelos ele escolhe pela lista, muda a quantidade e escreve observações como "sem cebola".' },
-                { Icon: ClipboardList, title: 'O pedido chega em tempo real', text: 'Aparece no painel do restaurante, no celular do garçom e na TV. A equipe assume, prepara e marca como entregue.' },
-              ].map(({ Icon, title, text }, index) => (
-                <Appear key={title} delay={index * 110} className="relative border-orange-200 py-7 md:px-7 md:py-8 md:first:pl-0 md:last:pr-0 md:[&:not(:last-child)]:border-r">
-                  <div className="mb-5 flex items-center gap-3 text-action"><span className="font-serif text-4xl font-black">0{index + 1}</span><Icon className="h-5 w-5" aria-hidden="true" /></div>
-                  <h3 className="text-lg font-black text-ink">{title}</h3>
-                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">{text}</p>
-                </Appear>
-              ))}
+            </div>
+            {/* O briefing previa uma capa única; ela é montada aqui com as duas capturas que vieram. */}
+            <div className="lp-hero-visual" role="img" aria-label="Painel de pedidos do restaurante no notebook e cardápio digital no celular.">
+              <div className="lp-glow" aria-hidden="true" />
+              <Image className="lp-hero-notebook" src="/landing/pedidos-notebook.webp" alt="" width={1672} height={928} sizes="(min-width: 1100px) 900px, 88vw" loading="eager" fetchPriority="high" />
+              <Image className="lp-hero-phone" src="/landing/explorar.webp" alt="" width={810} height={1296} sizes="(min-width: 1100px) 250px, 28vw" loading="eager" />
             </div>
           </div>
         </section>
 
-        {/* 3. Cardápio da mesa */}
-        <section className="border-y border-outline bg-white py-20 sm:py-28">
-          <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-start gap-10 px-5 pb-12 sm:px-6 lg:grid-cols-[1fr_.9fr] lg:gap-16 lg:px-8">
-            <div>
-              <span className="mb-3 inline-block rounded-full bg-cream px-3 py-1 text-sm font-bold uppercase tracking-wider text-muted">Cardápio da mesa</span>
-              <h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">8 modelos de cardápio para escolher a cara do seu restaurante</h2>
-              <p className="mt-4 max-w-xl leading-relaxed text-muted">O mesmo cardápio aparece de oito jeitos diferentes, e você troca quando quiser no painel. No <strong className="text-ink">Básico</strong> entram Cinema, Imersivo, Editorial e Vitrine. No <strong className="text-ink">Essencial</strong> entram também Crush, Passarela, Conversas &amp; Status e Reels.</p>
-              <p className="mt-4 max-w-xl leading-relaxed text-muted"><strong className="text-ink">Reels é o modelo em vídeos:</strong> os pratos passam um atrás do outro como num feed, e curtir o prato já coloca ele no carrinho. É a forma mais rápida de o cliente montar o pedido sem ler lista nenhuma.</p>
-              <p className="mt-4 max-w-xl leading-relaxed text-muted">Cada prato leva foto, vídeo, descrição e a marcação de disponibilidade: o que acabou some do cardápio na hora, e o cliente não pede o que a cozinha não tem.</p>
+        {/* Cardápio digital */}
+        <section id="cardapio" className="lp-section">
+          <div className="lp-wrap lp-split">
+            <div className="lp-copy">
+              <p className="lp-eyebrow">Cardápio digital</p>
+              <h2>Um cardápio que dá vontade de pedir.</h2>
+              <p>O cliente acessa o cardápio por QR Code ou NFC, explora os pratos e faz o pedido pelo celular. Você escolhe a apresentação que combina com o seu restaurante.</p>
             </div>
-            <div className="border-l-2 border-action pl-6 sm:pl-8">
-              <h3 className="mb-5 text-xl font-black text-ink">O que o cliente faz pelo celular</h3>
-              <ul className="space-y-4">{['Monta o carrinho, muda quantidades e escreve observações.', 'Chama o garçom sem levantar a mão.', 'Pede a conta quando quiser encerrar.'].map(text => <li key={text} className="flex items-start gap-3 text-muted"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-action" /><span>{text}</span></li>)}</ul>
-              <div className="mt-8 flex items-start gap-3 border-t border-outline pt-5 text-muted"><ShoppingBag className="mt-0.5 h-5 w-5 shrink-0 text-action" /><p><strong className="text-ink">O preço é calculado no servidor.</strong> O celular do cliente só informa quais itens ele quer; o valor sai do cardápio que você cadastrou, e o pedido fica amarrado à visita daquela mesa.</p></div>
-            </div>
+            <MenuShowcase />
           </div>
-          <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
-            <div className="border-t border-orange-200 pt-9">
-              <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <h3 className="text-xl font-black text-ink">Os oito modelos</h3>
-                <p className="text-sm text-muted">Amostra das cores e do arranjo de cada um. O cardápio é sempre o seu.</p>
+        </section>
+
+        {/* Atendimento */}
+        <section id="atendimento" className="lp-section lp-band">
+          <div className="lp-wrap lp-split lp-split-visual-first">
+            <div className="lp-waiter">
+              <div className="lp-waiter-phone">
+                <Image src="/landing/garcom.png" alt="Tela do garçom com as mesas que ele assumiu e os itens pendentes de entrega." width={339} height={540} sizes="320px" loading="lazy" />
               </div>
-              <div className="grid grid-cols-2 gap-x-5 gap-y-7 sm:grid-cols-3 lg:grid-cols-4">
-                {MENU_TEMPLATES.map(({ id, name, plan, text }, index) => (
-                  <Appear key={name} delay={index * 70}>
-                    <MenuTemplateThumb id={id} className="shadow-card ring-1 ring-black/5 transition-transform duration-300 hover:-translate-y-1.5" />
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      <h4 className="text-base font-black text-ink">{name}</h4>
-                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${plan === 'Básico' ? 'bg-cream text-muted' : 'bg-peach text-action'}`}>{plan}</span>
-                    </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
-                  </Appear>
-                ))}
-              </div>
-              <p className="mt-7 text-sm text-muted">Quem assina o Essencial ou o Pro usa os oito. No Básico entram os quatro primeiros.</p>
+              <ul className="lp-notices" aria-label="Exemplo de atendimento">
+                {NOTICES.map(({ Icon, text }) => <li key={text}><Icon aria-hidden="true" /><span>{text}</span></li>)}
+              </ul>
+              <p className="lp-example">Avisos de exemplo</p>
+            </div>
+            <div className="lp-copy">
+              <p className="lp-eyebrow">Atendimento</p>
+              <h2>Veja quem chamou e quem já está atendendo.</h2>
+              <p>A equipe acompanha os chamados por ordem de espera, assume a mesa e confirma a entrega dos itens pelo celular.</p>
+              <p className="lp-plan">Planos Essencial e Pro</p>
             </div>
           </div>
         </section>
 
-        {/* 4. Atendimento do salão */}
-        <section id="atendimento" className="py-16 sm:py-24">
-          <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-16">
-              <div>
-                <span className="mb-3 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Atendimento do salão</span>
-                <h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">A equipe vê o que precisa de atenção, na ordem em que chegou</h2>
-                <p className="mt-4 leading-relaxed text-muted">Pedido, chamada de garçom e pedido de conta entram na mesma fila, com o número da mesa e a hora. Quem assume o atendimento marca para os outros, e ninguém atende a mesma mesa duas vezes.</p>
-                <p className="mt-3 leading-relaxed text-muted">O garçom usa o celular dele e entra com um <strong className="text-ink">PIN</strong>, sem senha e sem e-mail. Ele vê a fila do salão e mais nada: cardápio, preços e relatórios ficam com o dono e o gerente.</p>
-                <p className="mt-3 leading-relaxed text-muted">Na TV do salão ou da cozinha, a mesma fila aparece em letra grande, atualizando sozinha.</p>
-              </div>
-              <div className="border-y-2 border-ink bg-peach/70 px-6 py-5 sm:px-9 sm:py-7">
-                <div className="mb-4 flex items-center gap-3"><Tv className="h-6 w-6 text-action" /><h3 className="text-xl font-black text-ink">O que entra na fila</h3></div>
-                <ol className="divide-y divide-orange-200">{[
-                  { label: 'Pedido da mesa', hint: 'Itens, quantidades e observações' },
-                  { label: 'Chamada de garçom', hint: 'A mesa pediu atendimento' },
-                  { label: 'Pedido de conta', hint: 'A mesa quer fechar' },
-                ].map(({ label, hint }, index) => (
-                  <li key={label} className="flex items-center gap-4 py-3"><span className="font-serif text-2xl font-black text-action">0{index + 1}</span><span><span className="block font-bold text-ink">{label}</span><span className="text-sm text-muted">{hint}</span></span></li>
-                ))}</ol>
-              </div>
+        {/* Gestão */}
+        <section id="gestao" className="lp-section">
+          <div className="lp-wrap">
+            <div className="lp-copy lp-copy-center">
+              <p className="lp-eyebrow">Gestão</p>
+              <h2>Do pedido ao resultado do mês.</h2>
             </div>
+            <ManagementTabs />
           </div>
         </section>
 
-        {/* 5. Painel do restaurante */}
-        <section className="border-y border-outline bg-white py-14 sm:py-20">
-          <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
-            <div className="mb-10 max-w-3xl">
-              <span className="mb-3 inline-block rounded-full bg-cream px-3 py-1 text-sm font-bold uppercase tracking-wider text-muted">Painel do restaurante</span>
-              <h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Você mexe no cardápio sem depender de ninguém</h2>
-              <p className="mt-4 leading-relaxed text-muted">Tudo o que o cliente e a equipe veem sai do seu painel, e muda na hora para quem já está com o cardápio aberto.</p>
+        {/* Recursos complementares */}
+        <section className="lp-section lp-band">
+          <div className="lp-wrap">
+            <div className="lp-copy">
+              <h2>O que acontece depois de cada pedido?</h2>
             </div>
-            <div className="grid grid-cols-1 gap-7 border-t border-orange-200 pt-9 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { Icon: Utensils, title: 'Cardápio', text: 'Categorias, pratos, fotos, vídeos, preços e o que está disponível hoje.' },
-                { Icon: QrCode, title: 'Mesas e QR Codes', text: 'Cria as mesas e imprime o QR Code de cada uma, pronto para colar ou pôr no display.' },
-                { Icon: Users, title: 'Equipe e permissões', text: 'Dono, gerente e equipe, cada um com o que pode ver. O PIN do garçom é gerado aqui.' },
-                { Icon: BarChart3, title: 'Relatórios', text: 'Movimento por período ou por turno, com download em CSV para abrir no Excel.' },
-              ].map(({ Icon, title, text }) => (
-                <article key={title} className="flex flex-col gap-2.5">
-                  <Icon className="h-6 w-6 text-action" aria-hidden="true" />
-                  <h3 className="text-base font-black text-ink">{title}</h3>
-                  <p className="text-sm leading-relaxed text-muted">{text}</p>
+            <div className="lp-features">
+              {FEATURES.map(({ Icon, title, plan, text }, index) => (
+                <article key={title} className={index === 0 ? 'lp-feature lp-feature-main' : 'lp-feature'}>
+                  <Icon aria-hidden="true" />
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                  {index === 0 && (
+                    <ul className="lp-stock" aria-label="Exemplo de estoque">
+                      <li className="lp-example">Exemplo</li>
+                      {STOCK_EXAMPLE.map(item => <li key={item.name}><span>{item.name}</span><span data-low={item.low}>{item.status}</span></li>)}
+                    </ul>
+                  )}
+                  {plan && <p className="lp-plan">{plan}</p>}
                 </article>
               ))}
             </div>
-            <div className="mt-12 flex items-start gap-3 rounded-2xl border border-outline bg-cream p-5 text-muted sm:p-6"><KeyRound className="mt-0.5 h-5 w-5 shrink-0 text-action" aria-hidden="true" /><p><strong className="text-ink">Cada restaurante vê só o que é dele.</strong> Os dados são separados por restaurante, e quem entra com PIN não alcança o painel. Você cancela a assinatura pelo próprio painel, quando quiser.</p></div>
           </div>
         </section>
 
-        {/* 6. Prévia do sistema e demonstração */}
-        <section id="sistema" className="border-y border-outline bg-cream py-16 sm:py-24">
-          <div className="mx-auto max-w-[1120px] px-5 sm:px-6 lg:px-8">
-            <div className="mx-auto mb-10 max-w-3xl text-center">
-              <span className="mb-3 inline-block rounded-full bg-white px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Prévia do sistema</span>
-              <h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Veja as telas antes de assinar</h2>
-              <p className="mt-4 leading-relaxed text-muted">O cardápio que o cliente abre na mesa e a fila que a sua equipe acompanha, lado a lado.</p>
+        {/* Planos */}
+        <section id="planos" className="lp-section">
+          <div className="lp-wrap">
+            <div className="lp-copy lp-copy-center">
+              <p className="lp-eyebrow">Planos</p>
+              <h2>Um plano para cada momento do restaurante.</h2>
+              <p>Mensal, sem fidelidade e sem taxa por pedido. Você cancela pelo painel quando quiser.</p>
             </div>
-            <ProductPreview />
-            <div className="mt-12 border-t border-orange-200 pt-10">
-              <div className="mx-auto mb-6 max-w-3xl text-center">
-                <span className="mb-2 inline-block text-sm font-bold uppercase tracking-wider text-action">Demonstração interativa</span>
-                <p className="text-muted">Avance pelas etapas para ver um pedido sair da mesa e passar pela equipe.</p>
-              </div>
-              <LiveDemoSimulator compactHeader />
-            </div>
-          </div>
-        </section>
-
-        {/* 7. Planos */}
-        <section id="planos" className="mx-auto max-w-[1120px] px-5 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="mx-auto mb-12 max-w-3xl text-center">
-            <span className="mb-3 inline-block rounded-full bg-orange-100 px-3 py-1 text-sm font-bold uppercase tracking-wider text-action">Planos</span>
-            <h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Escolha o plano para o momento do seu restaurante</h2>
-            <p className="mt-4 leading-relaxed text-muted">Mensal, sem fidelidade e sem taxa por pedido. Você cancela pelo painel quando quiser.</p>
-          </div>
-          <div className="grid grid-cols-1 items-stretch gap-6 md:grid-cols-3">
-            {[
-              {
-                id: 'basic',
-                name: 'Básico',
-                price: 'R$ 59',
-                description: 'Para organizar o cardápio digital e receber pedidos das mesas.',
-                features: [
-                  'Cardápio acessado por QR Code ou NFC',
-                  'Modelos Cinema, Imersivo, Editorial e Vitrine',
-                  'Cadastro de categorias e produtos',
-                  'Fotos, vídeos e controle de disponibilidade dos produtos',
-                  'Pedidos enviados ao painel do restaurante',
-                ],
-                action: 'Continuar com o Básico',
-              },
-              {
-                id: 'essential',
-                name: 'Essencial',
-                price: 'R$ 79',
-                description: 'Para oferecer mais opções de cardápio e acompanhar o atendimento da equipe.',
-                features: [
-                  'Tudo do Básico',
-                  'Modelos Crush, Passarela, Conversas & Status e Reels',
-                  'Chamadas de garçom e solicitações de conta',
-                  'Fila de atendimento no celular da equipe e na TV',
-                  'Relatórios por período ou turno',
-                  'Exportação de relatórios em CSV',
-                ],
-                action: 'Continuar com o Essencial',
-                featured: true,
-              },
-              {
-                id: 'pro',
-                name: 'Pro',
-                price: 'R$ 149',
-                description: 'Para vender também pelo seu próprio delivery e conectar tudo à gestão.',
-                features: [
-                  'Tudo do Essencial',
-                  'Cardápio online próprio, com entrega e retirada',
-                  'Pedidos do delivery no painel, com acompanhamento para o cliente',
-                  'Controle de estoque e inventários',
-                  'Cadastro e acompanhamento de fornecedores',
-                  'Pedidos de compra, recebimentos e devoluções',
-                ],
-                action: 'Continuar com o Pro',
-              },
-            ].map((plan) => {
-              const cardContent = <>
-                <div>
-                  <h3 className="text-xl font-black text-ink">{plan.name}</h3>
-                  <p className="mt-2 min-h-10 text-sm text-muted">{plan.description}</p>
-                  <p className="mb-6 mt-5"><span className="text-4xl font-black text-ink">{plan.price}</span><span className="text-sm text-muted">/mês</span></p>
-                  <ul className="space-y-3 border-t border-outline pt-6 text-sm text-muted">
-                    {plan.features.map((feature) => <li key={feature} className="flex items-start gap-2"><CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-action" /><span>{feature}</span></li>)}
+            <div className="lp-plans">
+              {PLANS.map((plan) => (
+                <article key={plan.id} className="lp-plan-column" data-full={plan.id === 'pro'}>
+                  <div className="lp-plan-head">
+                    <h3>{plan.name}</h3>
+                    {plan.id === 'pro' && <span className="lp-plan-tag">Mais completo</span>}
+                  </div>
+                  <p className="lp-price"><strong>{plan.price}</strong><span> por mês</span></p>
+                  <p className="lp-plan-description">{plan.description}</p>
+                  <ul>
+                    {plan.features.map(feature => <li key={feature}><Check aria-hidden="true" /><span>{feature}</span></li>)}
                   </ul>
-                </div>
-                <div className="mt-auto pt-8">
-                  <Link href={planSignupUrl(plan.id as PlanId)} className={`block w-full rounded-xl py-3.5 text-center text-sm font-bold transition-colors ${plan.featured ? 'bg-action text-ink' : 'border border-outline bg-cream text-muted hover:bg-peach'}`}>
-                    {plan.action}
-                  </Link>
-                </div>
-              </>;
-
-              const cardClass = `relative flex h-full w-full flex-col rounded-3xl p-7 transition-transform duration-300 hover:-translate-y-1.5 sm:p-8 ${plan.featured ? 'border-2 border-action bg-peach shadow-card md:-translate-y-3 md:hover:-translate-y-4' : 'border border-outline bg-white'}`;
-              return (
-                <article key={plan.name} className={cardClass}>
-                  {plan.featured && <span className="absolute -top-3 left-7 rounded-full bg-action px-3 py-1 text-[10px] font-black uppercase tracking-wider text-ink">Mais escolhido</span>}
-                  {cardContent}
+                  <Link href={planSignupUrl(plan.id as PlanId)} className={plan.id === 'pro' ? 'lp-btn lp-btn-primary' : 'lp-btn lp-btn-ghost'}>{plan.action}<ArrowRight aria-hidden="true" /></Link>
                 </article>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* 8. Programa de parceiros */}
-        <section className="border-y border-outline bg-white py-14 sm:py-20">
-          <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-8 px-5 sm:px-6 lg:grid-cols-[1.1fr_.9fr] lg:px-8">
-            <div>
-              <span className="mb-3 inline-block rounded-full bg-cream px-3 py-1 text-sm font-bold uppercase tracking-wider text-muted">Programa de parceiros</span>
-              <h2 className="text-2xl font-black tracking-tight text-ink sm:text-4xl">Indique restaurantes e receba todo mês</h2>
-              <p className="mt-4 max-w-xl leading-relaxed text-muted">Você recebe um link de indicação e acompanha, no portal do parceiro, quantos restaurantes se cadastraram por ele e quanto você já ganhou. A comissão é de <strong className="text-ink">20% do valor recebido</strong> de cada mensalidade, enquanto o restaurante continuar pagando.</p>
-              <p className="mt-3 max-w-xl leading-relaxed text-muted">O fechamento é mensal: o que entrou em um mês é pago em um único Pix no dia 10 do mês seguinte. Pode ser pessoa física, com CPF, ou empresa, com CNPJ.</p>
-            </div>
-            <div className="lg:justify-self-end">
-              <Link href="/parceiros" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-action px-6 py-3 font-bold text-ink shadow-card">Conheça o programa<ArrowRight className="h-4 w-4" /></Link>
-            </div>
-          </div>
-        </section>
-
-        {/* 9. Perguntas frequentes */}
-        <section className="py-14 sm:py-20">
-          <div className="mx-auto max-w-5xl px-5 sm:px-6 lg:px-8">
-            <div className="mb-10 text-center">
-              <h2 className="text-3xl font-black tracking-tight text-ink sm:text-4xl">Perguntas frequentes</h2>
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {faqs.map(({ q, a }) => (
-                <div key={q} className="rounded-2xl border border-outline bg-white p-6">
-                  <h3 className="flex items-center gap-2 text-base font-bold text-ink"><HelpCircle className="h-5 w-5 shrink-0 text-action" /><span>{q}</span></h3>
-                  <p className="mt-2 pl-7 text-sm leading-relaxed text-muted">{a}</p>
-                </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* 10. Encerramento */}
-        <section className="relative overflow-hidden bg-peach py-16 text-center text-ink sm:py-20"><div className="pointer-events-none absolute -bottom-6 left-8 hidden select-none animate-float-slow lg:block" style={{ '--scenery-rot': '-10deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.chef.src} alt="" width={96} height={96} className="object-contain" /></div></div><div className="pointer-events-none absolute -top-4 right-10 hidden select-none animate-float-slow-delayed lg:block" style={{ '--scenery-rot': '12deg' } as React.CSSProperties} aria-hidden="true"><div className="relative h-24 w-24 filter drop-shadow-xl"><Image src={LANDING_ICONS.menu.src} alt="" width={96} height={96} className="object-contain" /></div></div><Appear className="relative z-10 mx-auto max-w-4xl space-y-6 px-5 sm:px-6 lg:px-8"><h2 className="text-3xl font-black tracking-tight text-ink sm:text-5xl">Coloque o cardápio no celular das suas mesas</h2><p className="mx-auto max-w-2xl text-lg text-muted">Você cria o cardápio, imprime os QR Codes das mesas e começa a receber pedido pelo celular do cliente. A partir de R$ 59 por mês.</p><div className="pt-2"><Link href={signupUrl()} className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-black text-muted shadow-card transition-all hover:bg-cream"><Sparkles className="h-5 w-5 text-action" /><span>Criar conta e escolher plano</span><ArrowRight className="h-5 w-5" /></Link></div></Appear></section>
+        {/* Perguntas frequentes */}
+        <section id="duvidas" className="lp-section lp-band">
+          <div className="lp-wrap lp-faq">
+            <div className="lp-copy">
+              <p className="lp-eyebrow">Dúvidas</p>
+              <h2>Perguntas frequentes</h2>
+            </div>
+            <div className="lp-faq-list">
+              {FAQS.map(({ q, a }) => (
+                <details key={q}>
+                  <summary><span>{q}</span><Plus aria-hidden="true" /></summary>
+                  <p>{a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Fechamento */}
+        <section className="lp-section lp-closing">
+          <div className="lp-wrap">
+            <div className="lp-glow" aria-hidden="true" />
+            <h2>Menos tempo organizando pedidos.<br className="lp-wide-only" /> Mais tempo para atender.</h2>
+            <Link href={signupUrl()} className="lp-btn lp-btn-primary">Começar agora<ArrowRight aria-hidden="true" /></Link>
+          </div>
+        </section>
       </main>
-      <Footer />
-    </LandingThemeProvider>
+      <LandingFooter />
+    </div>
   );
 }
