@@ -4,6 +4,7 @@ import { platformApi } from '@/lib/platform-api';
 afterEach(() => {
   vi.unstubAllGlobals();
   delete process.env.PLATFORM_API_URL;
+  delete process.env.SITE_ORIGIN;
 });
 
 describe('ligação privada dos portais com a API', () => {
@@ -19,6 +20,16 @@ describe('ligação privada dos portais com a API', () => {
     expect(send.mock.calls[0][0].toString()).toBe('https://api.example.test/api/platform-admin/session');
     expect(new Headers(send.mock.calls[0][1].headers).get('cookie')).toBe('anfc_platform_admin_session=admin');
     expect(response.headers.get('cache-control')).toBe('private, no-store');
+  });
+
+  it('atrás do Tunnel confere a origem pública configurada, não o endereço interno', async () => {
+    process.env.PLATFORM_API_URL = 'http://127.0.0.1:8787';
+    process.env.SITE_ORIGIN = 'https://site.example.test';
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ ok: true })));
+    const post = (origin: string) => platformApi(new Request('http://127.0.0.1:3001/api/platform-admin/logout', { method: 'POST', headers: { origin } }), '/api/platform-admin/logout');
+    expect((await post('https://site.example.test')).status).toBe(200);
+    expect((await post('https://outro.example.test')).status).toBe(403);
+    expect((await post('http://127.0.0.1:3001')).status).toBe(403);
   });
 
   it('recusa envio de formulário de outro site', async () => {

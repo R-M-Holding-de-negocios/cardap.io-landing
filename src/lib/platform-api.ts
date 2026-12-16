@@ -38,7 +38,8 @@ function sessionCookie(request: Request, path: string): string {
 
 function sameOriginWrite(request: Request): boolean {
   const origin = request.headers.get('origin');
-  if (origin) return origin === new URL(request.url).origin;
+  // Atrás do Tunnel o Next enxerga http://127.0.0.1; a origem pública vem da configuração.
+  if (origin) return origin === (process.env.SITE_ORIGIN?.trim() || new URL(request.url).origin);
   return request.headers.get('sec-fetch-site') === 'same-origin';
 }
 
