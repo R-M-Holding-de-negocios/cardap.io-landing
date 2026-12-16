@@ -60,7 +60,7 @@ describe('página inicial: o que é anunciado', () => {
   });
 
   it('os planos repetem a oferta oficial (billing-plans.ts do sistema)', () => {
-    for (const text of ['Cardápio acessado por QR Code ou NFC', 'Modelos Cinema, Imersivo, Editorial e Vitrine', 'Modelos Crush, Passarela, Conversas & Status e Reels', 'Chamadas de garçom e solicitações de conta', 'Exportação de relatórios em CSV', 'Pedidos de compra, recebimentos e devoluções'])
+    for (const text of ['Cardápio acessado por QR Code ou NFC', 'Modelos Cinema, Imersivo, Editorial e Vitrine', 'Modelos Crush, Passarela, Conversas & Status e Reels', 'Chamadas de garçom e solicitações de conta', 'Exportação de relatórios em CSV', 'Pedidos de compra e recebimentos'])
       expect(page, text).toContain(text);
   });
 

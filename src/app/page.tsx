@@ -75,7 +75,7 @@ const PLANS = [
       'Pedidos do delivery no painel, com acompanhamento para o cliente',
       'Controle de estoque e inventários',
       'Cadastro e acompanhamento de fornecedores',
-      'Pedidos de compra, recebimentos e devoluções',
+      'Pedidos de compra e recebimentos',
     ],
     action: 'Continuar com o Pro',
   },
