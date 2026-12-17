@@ -19,3 +19,11 @@ it('mostra quem fez, a ação em português e o motivo na auditoria',()=>{
  expect(html).toContain('Verificação');
  for(const coluna of ['Quando','Quem fez','Ação','Registro','Motivo'])expect(html).toContain(coluna);
 });
+
+// 17/12/2026: o João clicou em "Abrir chamado" e achou que nada acontecia; o chamado abria embaixo da lista.
+it('ao abrir um chamado, a tela vai até ele',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const page=readFileSync('src/app/admin/(panel)/support/page.tsx','utf8');
+ expect(page).toMatch(/detailRef\.current\?\.scrollIntoView\(/);
+ expect(page).toContain('<article ref={detailRef} tabIndex={-1}');
+});
