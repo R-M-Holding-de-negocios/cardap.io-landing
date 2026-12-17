@@ -51,3 +51,13 @@ it('o aviso de privacidade não abre sozinho sobre o formulário, mas só enquan
   expect(readFileSync('src/components/public/CookieConsent.tsx', 'utf8')).toContain('setOpen(!saved && !PRELAUNCH)');
   expect(readFileSync('src/app/layout.tsx', 'utf8')).not.toMatch(/gtag|googletagmanager|fbq|analytics/i);
 });
+
+it('a Política de Privacidade fala da lista de espera, e a empresa antiga saiu de todos os textos', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (route: string) => readFileSync(`src/app/${route}/page.tsx`, 'utf8');
+  expect(read('politica-de-privacidade')).toContain('<strong>Lista de espera:</strong>');
+  for (const route of ['politica-de-privacidade', 'termos-de-uso', 'termos-do-cliente', 'termos-de-afiliados']) {
+    expect(read(route), route).toContain('70.657.332/0001-29');
+    expect(read(route), route).not.toMatch(/57\.365\.327|JOAO VITOR/);
+  }
+});
