@@ -10,7 +10,7 @@ test('restaurant registers on the landing with selected plan and affiliate code'
  await expect(page.getByRole('heading',{name:'Crie sua conta'})).toBeVisible();
  await expect(page.getByRole('radio',{name:/Pro/})).toBeChecked();
  await expect(page.getByLabel('Código de afiliado')).toHaveValue('ABCDEF123456');
- await page.getByLabel('Estabelecimento').fill('Restaurante Teste');
+ await page.getByLabel('Nome do restaurante').fill('Restaurante Teste');
  await page.getByLabel('Seu nome').fill('Pessoa Teste');
  await page.getByLabel('E-mail').fill('teste@example.com');
  await page.getByLabel('WhatsApp').fill('11999999999');
@@ -24,7 +24,7 @@ test('restaurant registers on the landing with selected plan and affiliate code'
 test('registration error stays on the landing with the form available',async({page})=>{
  await page.route('**/api/auth/register',route=>route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'E-mail já cadastrado'})}));
  await page.goto('/cadastro');
- await page.getByLabel('Estabelecimento').fill('Restaurante Teste');
+ await page.getByLabel('Nome do restaurante').fill('Restaurante Teste');
  await page.getByLabel('Seu nome').fill('Pessoa Teste');
  await page.getByLabel('E-mail').fill('teste@example.com');
  await page.getByLabel('WhatsApp').fill('11999999999');

@@ -214,12 +214,12 @@ export default function ParceirosPage() {
               <form onSubmit={handleSubmit} className="space-y-4">
                 {applicationError && <p role="alert" className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-700">{applicationError}</p>}
                 <div>
-                  <label className="text-sm font-bold text-muted block mb-1">Nome Completo</label>
+                  <label htmlFor="partner-name" className="text-sm font-bold text-muted block mb-1">Nome completo</label>
                   <input
+                    id="partner-name"
                     type="text"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    placeholder="Seu nome completo"
                     className="w-full px-4 py-2.5 rounded-xl border border-outline text-sm text-muted focus:outline-none focus:border-brand-500"
                     required
                   />
@@ -236,7 +236,7 @@ export default function ParceirosPage() {
                     maxLength={18}
                     value={formDocument}
                     onChange={(e) => { setFormDocument(e.target.value); setDocumentError(undefined); }}
-                    placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                    
                     aria-invalid={documentError ? true : undefined}
                     aria-describedby={documentError ? 'partner-document-error' : undefined}
                     className="w-full px-4 py-2.5 rounded-xl border border-outline text-sm text-muted focus:outline-none focus:border-brand-500"
@@ -246,36 +246,37 @@ export default function ParceirosPage() {
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-muted block mb-1">E-mail</label>
+                  <label htmlFor="partner-email" className="text-sm font-bold text-muted block mb-1">E-mail</label>
                   <input
+                    id="partner-email"
                     type="email"
                     value={formEmail}
                     onChange={(e) => setFormEmail(e.target.value)}
-                    placeholder="seuemail@exemplo.com"
                     className="w-full px-4 py-2.5 rounded-xl border border-outline text-sm text-muted focus:outline-none focus:border-brand-500"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-muted block mb-1">Chave Pix para Recebimento</label>
+                  <label htmlFor="partner-pix" className="text-sm font-bold text-muted block mb-1">Chave Pix para receber</label>
                   <input
+                    id="partner-pix"
                     type="text"
                     value={formPix}
                     onChange={(e) => setFormPix(e.target.value)}
-                    placeholder="CPF, CNPJ, E-mail, Celular ou Chave Aleatória"
                     className="w-full px-4 py-2.5 rounded-xl border border-outline text-sm text-muted focus:outline-none focus:border-brand-500"
                     required
                   />
                 </div>
 
                 <div>
-                  <label className="text-sm font-bold text-muted block mb-1">WhatsApp</label>
+                  <label htmlFor="partner-whatsapp" className="text-sm font-bold text-muted block mb-1">WhatsApp com DDD</label>
                   <input
+                    id="partner-whatsapp"
                     type="tel"
                     value={formWhatsapp}
                     onChange={(e) => setFormWhatsapp(e.target.value)}
-                    placeholder="(11) 99999-9999"
+                    placeholder="(00) 00000-0000"
                     className="w-full px-4 py-2.5 rounded-xl border border-outline text-sm text-muted focus:outline-none focus:border-brand-500"
                     required
                   />
