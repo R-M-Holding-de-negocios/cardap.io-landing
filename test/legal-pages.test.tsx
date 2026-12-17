@@ -19,12 +19,12 @@ const pages = [
   { name: 'afiliados', route: 'termos-de-afiliados', html: renderToStaticMarkup(<AffiliateTermsPage />), sections: 14,
     has: ['Termos do Programa de Afiliados', '1. Partes e objeto', '8.3.', 'Feira de Santana/BA'] },
   { name: 'cliente', route: 'termos-do-cliente', html: renderToStaticMarkup(<CustomerTermsPage />), sections: 14,
-    has: ['Termos de Uso para Clientes', '18 anos ou mais', 'bloquear a sua conta na loja dele', '4 dias úteis', '14. Lei e foro'] },
+    has: ['Termos de Uso para Clientes', '18 anos ou mais', 'bloquear a sua conta na loja dele', '4 dias úteis', 'No Pix antecipado, quem confirma o pagamento', '14. Lei e foro'] },
 ];
 
 describe.each(pages)('página legal: $name', ({ name, route, html, sections, has }) => {
   it('traz a versão e o conteúdo da minuta', () => {
-    const versions: Record<string, string> = { cookies: 'Versão 0.4, de 01/12/2026', privacidade: 'Versão 0.11, de 17/12/2026', termos: 'Versão 0.10, de 17/12/2026', afiliados: 'Versão 0.6, de 17/12/2026', cliente: 'Versão 0.4, de 17/12/2026' };
+    const versions: Record<string, string> = { cookies: 'Versão 0.4, de 01/12/2026', privacidade: 'Versão 0.12, de 17/12/2026', termos: 'Versão 0.10, de 17/12/2026', afiliados: 'Versão 0.6, de 17/12/2026', cliente: 'Versão 0.5, de 17/12/2026' };
     expect(html).toContain(versions[name]);
     for (const text of has) expect(html, text).toContain(text);
     expect(html.match(/<h2/g)!.length).toBe(sections);
