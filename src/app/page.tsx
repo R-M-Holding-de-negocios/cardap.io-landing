@@ -122,7 +122,7 @@ export default function HomePage() {
               <div className="lp-glow" aria-hidden="true" />
               {/* <img> de propósito: as imagens não passam pelo otimizador do Next, então só assim o celular baixa a versão menor. */}
               {/* eslint-disable @next/next/no-img-element */}
-              <img className="lp-hero-notebook" src="/landing/pedidos-notebook.webp" srcSet="/landing/pedidos-notebook-1000.webp 1000w, /landing/pedidos-notebook.webp 1672w" alt="" width={1672} height={928} sizes="(min-width: 1100px) 900px, 96vw" loading="eager" fetchPriority="high" />
+              <img className="lp-hero-notebook" src="/landing/pedidos-notebook.webp" srcSet="/landing/pedidos-notebook-1200.webp 1200w, /landing/pedidos-notebook.webp 1672w" alt="" width={1672} height={928} sizes="(min-width: 1100px) 900px, 96vw" loading="eager" fetchPriority="high" />
               <img className="lp-hero-phone" src="/landing/explorar.webp" srcSet="/landing/explorar-400.webp 400w, /landing/explorar.webp 810w" alt="" width={810} height={1296} sizes="(min-width: 1100px) 250px, 28vw" loading="eager" />
               {/* eslint-enable @next/next/no-img-element */}
             </div>
