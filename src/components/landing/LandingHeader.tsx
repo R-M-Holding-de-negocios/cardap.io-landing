@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
+import { PRELAUNCH, WAITLIST_ANCHOR } from '@/lib/prelaunch';
 import { productUrl, signupUrl } from '@/lib/product-url';
 import '@/app/landing.css';
 
@@ -49,8 +50,8 @@ export default function LandingHeader({ home = false }: { home?: boolean }) {
           {LINKS.map(link => <a key={link.id} href={`${base}#${link.id}`}>{link.label}</a>)}
         </nav>
         <div className="lp-header-actions">
-          <Link href={productUrl('/login')} className="lp-link-quiet">Entrar</Link>
-          <Link href={signupUrl()} className="lp-btn lp-btn-primary lp-btn-small">Começar agora</Link>
+          {!PRELAUNCH && <Link href={productUrl('/login')} className="lp-link-quiet">Entrar</Link>}
+          <Link href={PRELAUNCH ? WAITLIST_ANCHOR : signupUrl()} className="lp-btn lp-btn-primary lp-btn-small">{PRELAUNCH ? 'Lista de espera' : 'Começar agora'}</Link>
         </div>
         <button ref={buttonRef} type="button" className="lp-menu-button" aria-expanded={open} aria-controls="lp-menu" onClick={() => setOpen(value => !value)}>
           {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
@@ -60,8 +61,8 @@ export default function LandingHeader({ home = false }: { home?: boolean }) {
       <div id="lp-menu" className="lp-menu" hidden={!open}>
         <nav className="lp-wrap" aria-label="Menu">
           {LINKS.map(link => <a key={link.id} href={`${base}#${link.id}`} onClick={close}>{link.label}</a>)}
-          <Link href={productUrl('/login')} onClick={close}>Entrar</Link>
-          <Link href={signupUrl()} onClick={close} className="lp-btn lp-btn-primary">Começar agora</Link>
+          {!PRELAUNCH && <Link href={productUrl('/login')} onClick={close}>Entrar</Link>}
+          <Link href={PRELAUNCH ? WAITLIST_ANCHOR : signupUrl()} onClick={close} className="lp-btn lp-btn-primary">{PRELAUNCH ? 'Entrar na lista de espera' : 'Começar agora'}</Link>
         </nav>
       </div>
     </header>

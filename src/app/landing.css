@@ -283,3 +283,22 @@
 @media (prefers-reduced-motion: reduce) {
   .lp *, .lp *::before, .lp *::after { animation: none !important; transition: none !important; }
 }
+
+/* Lista de espera (pré-lançamento) */
+.lp-hero-copy .lp-eyebrow { margin-top: 0; color: var(--lp-action); font-size: 14px; }
+.lp-form { display: grid; gap: 16px; width: 100%; max-width: 520px; padding: clamp(20px, 3vw, 32px); border: 1px solid var(--lp-line); border-radius: 16px; background: var(--lp-bg); }
+.lp-form label { display: grid; gap: 6px; font-size: 15px; font-weight: 500; }
+.lp-form small { color: var(--lp-muted); font-size: 13px; font-weight: 400; }
+.lp-form input { width: 100%; min-height: 48px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 10px; background: var(--lp-surface); color: var(--lp-text); font: inherit; font-size: 16px; }
+.lp-form input::placeholder { color: #8d8d94; }
+.lp-form .lp-btn { width: 100%; }
+.lp-form .lp-btn:disabled { opacity: 0.65; cursor: wait; }
+.lp-form-error { color: #ff9c8f; font-size: 15px; }
+.lp-form-note { color: var(--lp-muted); font-size: 13px; }
+.lp-form-note a { text-decoration: underline; text-underline-offset: 2px; }
+.lp-form-done { justify-items: start; }
+.lp-form-done:focus-visible { border-radius: 16px; }
+.lp-form-done svg { width: 32px; height: 32px; color: #4ade80; }
+.lp-form-done h3 { font-size: 24px; }
+.lp-form-done p { color: var(--lp-muted); }
+@media (min-width: 960px) { .lp-form { justify-self: end; } }

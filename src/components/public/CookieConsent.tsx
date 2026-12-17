@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { PRELAUNCH } from '@/lib/prelaunch';
 import { CONSENT_KEY, createConsent, parseConsent, type Consent, type OptionalChoices } from '@/lib/consent';
 
 export const OPEN_COOKIE_PREFERENCES = 'cardapio:open-cookie-preferences';
@@ -19,7 +20,9 @@ export default function CookieConsent() {
     try { saved = parseConsent(window.localStorage.getItem(CONSENT_KEY)); } catch { /* Private browsing may deny storage. */ }
     setConsent(saved);
     setChoices(saved ? { analytics: saved.analytics, advertising: saved.advertising } : none);
-    setOpen(!saved);
+    // No pré-lançamento o site não tem nada opcional para autorizar, e o aviso cobria a lista de espera
+    // no celular. Continua no rodapé. Se entrar analytics ou publicidade, tem de voltar a abrir sozinho.
+    setOpen(!saved && !PRELAUNCH);
     setReady(true);
     const show = () => { setCustomizing(true); setOpen(true); };
     const sync = (event: StorageEvent) => {

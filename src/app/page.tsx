@@ -5,6 +5,8 @@ import LandingHeader from '@/components/landing/LandingHeader';
 import LandingFooter from '@/components/landing/LandingFooter';
 import MenuShowcase from '@/components/landing/MenuShowcase';
 import ManagementTabs from '@/components/landing/ManagementTabs';
+import Waitlist from '@/components/landing/Waitlist';
+import { PRELAUNCH, WAITLIST_ANCHOR } from '@/lib/prelaunch';
 import { planSignupUrl, signupUrl, type PlanId } from '@/lib/product-url';
 import './landing.css';
 
@@ -82,12 +84,19 @@ const PLANS = [
 ];
 
 const FAQS = [
+  ...(PRELAUNCH ? [{ q: 'Quando posso começar a usar?', a: 'O cardap.io ainda não abriu para novos restaurantes. Entre na lista de espera e chamamos você pelo WhatsApp quando abrir.' }] : []),
   { q: 'Como o cliente acessa o cardápio?', a: 'Ele lê o QR Code da mesa ou aproxima o celular da etiqueta NFC. O cardápio abre no navegador, sem instalar aplicativo.' },
   { q: 'Como a equipe recebe os chamados das mesas?', a: 'Pedido, chamada de garçom e pedido de conta entram na mesma fila, por ordem de espera. Nos planos Essencial e Pro, a fila aparece também na TV e no celular do garçom, que entra com um PIN.' },
   { q: 'Posso personalizar a aparência do cardápio?', a: 'Sim. São 8 modelos de cardápio, e você troca o modelo e as cores no painel quando quiser. O Básico traz quatro modelos; o Essencial e o Pro trazem os oito.' },
   { q: 'Como acompanho os pedidos online?', a: 'No plano Pro, sua loja ganha um link próprio para entrega e retirada. Os pedidos chegam ao painel separados por etapa: novos, aceitos, em preparo e prontos para sair.' },
   { q: 'Quais informações aparecem nos relatórios?', a: 'Nos planos Essencial e Pro: vendas, número de pedidos, ticket médio e tempo de atendimento, por período ou por turno, com exportação em CSV. Com as fichas técnicas do plano Pro, aparece também o custo dos pratos vendidos.' },
 ];
+
+function StartButton() {
+  return PRELAUNCH
+    ? <a href="#lista" className="lp-btn lp-btn-primary">Entrar na lista de espera<ArrowRight aria-hidden="true" /></a>
+    : <Link href={signupUrl()} className="lp-btn lp-btn-primary">Começar agora<ArrowRight aria-hidden="true" /></Link>;
+}
 
 export default function HomePage() {
   return (
@@ -100,10 +109,11 @@ export default function HomePage() {
         <section className="lp-hero">
           <div className="lp-wrap">
             <div className="lp-hero-copy">
+              {PRELAUNCH && <p className="lp-eyebrow">Em breve</p>}
               <h1>Seu restaurante inteiro.<br className="lp-wide-only" /> Em uma única plataforma.</h1>
               <p>Do pedido no celular ao controle do estoque, acompanhe o salão, as entregas e as vendas em um só lugar.</p>
               <div className="lp-actions">
-                <Link href={signupUrl()} className="lp-btn lp-btn-primary">Começar agora<ArrowRight aria-hidden="true" /></Link>
+                <StartButton />
                 <a href="#cardapio" className="lp-btn lp-btn-ghost">Ver modelos de cardápio</a>
               </div>
             </div>
@@ -115,6 +125,19 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Lista de espera, só antes do lançamento */}
+        {PRELAUNCH && (
+          <section id="lista" className="lp-section lp-band lp-waitlist">
+            <div className="lp-wrap lp-split">
+              <div className="lp-copy">
+                <h2>Seja avisado quando o cardap.io abrir.</h2>
+                <p>Estamos nos últimos ajustes. Deixe seu contato e chamamos você pelo WhatsApp assim que der para começar.</p>
+              </div>
+              <Waitlist />
+            </div>
+          </section>
+        )}
 
         {/* Cardápio digital */}
         <section id="cardapio" className="lp-section">
@@ -205,7 +228,7 @@ export default function HomePage() {
                   <ul>
                     {plan.features.map(feature => <li key={feature}><Check aria-hidden="true" /><span>{feature}</span></li>)}
                   </ul>
-                  <Link href={planSignupUrl(plan.id as PlanId)} className={plan.id === 'pro' ? 'lp-btn lp-btn-primary' : 'lp-btn lp-btn-ghost'}>{plan.action}<ArrowRight aria-hidden="true" /></Link>
+                  <Link href={PRELAUNCH ? WAITLIST_ANCHOR : planSignupUrl(plan.id as PlanId)} className={plan.id === 'pro' ? 'lp-btn lp-btn-primary' : 'lp-btn lp-btn-ghost'}>{PRELAUNCH ? 'Entrar na lista de espera' : plan.action}<ArrowRight aria-hidden="true" /></Link>
                 </article>
               ))}
             </div>
@@ -235,7 +258,7 @@ export default function HomePage() {
           <div className="lp-wrap">
             <div className="lp-glow" aria-hidden="true" />
             <h2>Menos tempo organizando pedidos.<br className="lp-wide-only" /> Mais tempo para atender.</h2>
-            <Link href={signupUrl()} className="lp-btn lp-btn-primary">Começar agora<ArrowRight aria-hidden="true" /></Link>
+            <StartButton />
           </div>
         </section>
       </main>

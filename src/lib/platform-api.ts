@@ -36,17 +36,19 @@ function sessionCookie(request: Request, path: string): string {
   return cookie.split(';').map(part => part.trim()).filter(part => names.some(name => part.startsWith(`${name}=`))).join('; ');
 }
 
-function sameOriginWrite(request: Request): boolean {
+function sameOriginWrite(request: Request, alsoAllowed: string[]): boolean {
   const origin = request.headers.get('origin');
   // Atrás do Tunnel o Next enxerga http://127.0.0.1; a origem pública vem da configuração.
+  if (origin && alsoAllowed.includes(origin)) return true;
   if (origin) return origin === (process.env.SITE_ORIGIN?.trim() || new URL(request.url).origin);
   return request.headers.get('sec-fetch-site') === 'same-origin';
 }
 
-export async function platformApi(request: Request, path: string): Promise<Response> {
+// `alsoAllowed`: outras origens aceitas só nesta rota. Nunca usar em rota com sessão.
+export async function platformApi(request: Request, path: string, alsoAllowed: string[] = []): Promise<Response> {
   try {
     if (!path.startsWith('/api/')) return Response.json({ error: 'Rota inválida' }, { status: 404 });
-    if (request.method !== 'GET' && request.method !== 'HEAD' && !sameOriginWrite(request)) {
+    if (request.method !== 'GET' && request.method !== 'HEAD' && !sameOriginWrite(request, alsoAllowed)) {
       return Response.json({ error: 'Origem inválida' }, { status: 403, headers: { 'cache-control': 'no-store' } });
     }
     const url = new URL(path, platformApiBase());

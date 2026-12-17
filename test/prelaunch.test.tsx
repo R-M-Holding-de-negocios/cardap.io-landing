@@ -1,0 +1,53 @@
+// Pré-lançamento (LANDING-T3, 17/12/2026): mycardap.io mostra a página e a lista de espera, e mais nada.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NextRequest } from 'next/server';
+import { prelaunchGate } from '@/lib/prelaunch';
+import { formatWhatsapp } from '@/components/landing/Waitlist';
+import { POST } from '@/app/api/public/waitlist/route';
+import { proxy } from '../src/proxy';
+
+afterEach(() => { vi.unstubAllGlobals(); delete process.env.SITE_ORIGIN; delete process.env.PLATFORM_API_URL; });
+
+describe('endereço público antes do lançamento', () => {
+  it('abre a página, os textos legais, a lista e os arquivos', () => {
+    for (const path of ['/', '/termos-de-uso', '/politica-de-privacidade', '/politica-de-cookies', '/api/public/waitlist', '/og-cardapio.png', '/landing/garcom.png', '/fonts/dm-sans-400.ttf'])
+      expect(prelaunchGate('mycardap.io', path), path).toBeNull();
+  });
+  it('fecha admin e API e leva cadastro, login e parceiros para a lista', () => {
+    for (const path of ['/admin', '/admin/login', '/admin/x.png', '/api/auth/register', '/api/platform-admin/login', '/api/affiliates/me'])
+      expect(prelaunchGate('MYCARDAP.IO:443', path), path).toEqual({ status: 404 });
+    for (const path of ['/cadastro', '/login', '/parceiros', '/partner/login', '/r/ABC', '/r/abc.png', '/%61dmin', '//admin'])
+      expect(prelaunchGate('mycardap.io', path), path).toEqual({ status: 307, location: 'https://mycardap.io/#lista' });
+  });
+  it('www vai para o endereço principal e a homologação continua inteira', () => {
+    expect(prelaunchGate('www.mycardap.io', '/')).toEqual({ status: 308, location: 'https://mycardap.io/' });
+    for (const host of ['hml.mycardap.io', 'localhost:3001', null]) expect(prelaunchGate(host, '/admin/login')).toBeNull();
+  });
+  it('o cabeçalho de prefetch não abre uma página fechada', () => {
+    const response = proxy(new NextRequest('https://mycardap.io/cadastro', { headers: { host: 'mycardap.io', purpose: 'prefetch', 'next-router-prefetch': '1' } }));
+    expect(response.status).toBe(307);
+  });
+});
+
+describe('formulário da lista de espera', () => {
+  it('formata o WhatsApp, inclusive colado com +55', () => {
+    expect(formatWhatsapp('75999991234')).toBe('(75) 99999-1234');
+    expect(formatWhatsapp('+55 75 99999-1234')).toBe('(75) 99999-1234');
+    expect(formatWhatsapp('7532211234')).toBe('(75) 3221-1234');
+    expect(formatWhatsapp('75')).toBe('75');
+  });
+  it('a rota aceita o endereço público e recusa outro site', async () => {
+    process.env.SITE_ORIGIN = 'https://hml.mycardap.io'; process.env.PLATFORM_API_URL = 'http://127.0.0.1:8787';
+    const call = vi.fn(async () => Response.json({ success: true })); vi.stubGlobal('fetch', call);
+    const post = (origin: string) => POST(new Request('http://127.0.0.1:3001/api/public/waitlist', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: '{}' }));
+    expect((await post('https://mycardap.io')).status).toBe(200);
+    expect((await post('https://outro.example')).status).toBe(403);
+    expect(call).toHaveBeenCalledTimes(1);
+  });
+});
+
+it('o aviso de privacidade não abre sozinho sobre o formulário, mas só enquanto o site não tiver analytics nem publicidade', async () => {
+  const { readFileSync } = await import('node:fs');
+  expect(readFileSync('src/components/public/CookieConsent.tsx', 'utf8')).toContain('setOpen(!saved && !PRELAUNCH)');
+  expect(readFileSync('src/app/layout.tsx', 'utf8')).not.toMatch(/gtag|googletagmanager|fbq|analytics/i);
+});

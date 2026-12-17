@@ -43,7 +43,11 @@ describe('página inicial: estrutura do briefing', () => {
 
 describe('página inicial: o que é anunciado', () => {
   it('não promete iFood, teste gratuito, desconto nem números de clientes', () => {
-    for (const word of ['iFood', 'grátis', 'gratuito', 'desconto', 'Mais escolhido', 'WhatsApp']) expect(everything).not.toContain(word);
+    for (const word of ['iFood', 'grátis', 'gratuito', 'desconto', 'Mais escolhido']) expect(everything).not.toContain(word);
+    // WhatsApp não é recurso do sistema; só pode aparecer como o contato da lista de espera.
+    const { 'Waitlist.tsx': _form, ...others } = parts;
+    const sellable = [page, ...Object.values(others)].join('\n').replace(/chamamos você pelo WhatsApp/g, '');
+    expect(sellable).not.toContain('WhatsApp');
   });
 
   // Regra que vem de 03/12/2026: estoque, fichas, compras e cardápio online são do plano Pro.
