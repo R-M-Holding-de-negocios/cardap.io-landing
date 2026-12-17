@@ -6,11 +6,11 @@ export function platformAdminPathAllowed(method:string,path:string[]){
   || path.length===3&&path[0]==='affiliates'&&['pix-key','commissions','payouts'].includes(path[2])
   || path.length===3&&path[0]==='restaurants'&&['billing','billing-events','plan-changes','users','erasure'].includes(path[2]);
  if(method==='POST')return ['login','logout','setup','setup/confirm'].includes(key)
-  || path.length===3&&path[0]==='restaurants'&&['suspend','resume','billing-retry','billing-check','billing-release','management-enable','management-disable','online-enable','online-disable','erasure-hold','erasure-release'].includes(path[2])
+  || path.length===3&&path[0]==='restaurants'&&['suspend','resume','billing-retry','billing-check','billing-release','management-enable','management-disable','online-enable','online-disable','erasure-hold','erasure-release','affiliate'].includes(path[2])
   || path.length===3&&path[0]==='affiliates'&&['approve','reject','suspend','resume','payouts','reset','promotion'].includes(path[2])
   || path.length===3&&path[0]==='customers'&&['suspend','reactivate','suspension-email'].includes(path[2])
   || path.length===3&&path[0]==='payouts'&&['paid','cancel','transfer','transfer-check'].includes(path[2])
-  || path.length===3&&path[0]==='support'&&['assign','note','close','reopen'].includes(path[2])
+  || path.length===3&&path[0]==='support'&&['assign','note','close','reopen','invite'].includes(path[2])
   || path.length===3&&path[0]==='referrals'&&['approve','reject'].includes(path[2])
   || path.length===5&&path[0]==='restaurants'&&path[2]==='users'&&path[4]==='access-reset';
  return false;

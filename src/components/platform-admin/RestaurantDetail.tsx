@@ -8,6 +8,7 @@ import { ATTENTION_CODES, ATTENTION_LABELS } from '@/lib/platform-admin-attentio
 import RestaurantPromotion from './RestaurantPromotion';
 import RestaurantAccessReset from './RestaurantAccessReset';
 import RestaurantErasure from './RestaurantErasure';
+import RestaurantAffiliate from './RestaurantAffiliate';
 import RestaurantManagementAccess, { RestaurantOnlineAccess } from './RestaurantManagementAccess';
 
 type Page<T> = { items: T[]; nextCursor: string | null };
@@ -81,6 +82,7 @@ export default function RestaurantDetail({ id }: { id: string }) {
     {restaurant && <RestaurantUsage usage={restaurant.usage} />}
     {restaurant && <RestaurantErasure id={id} />}
     {restaurant && <RestaurantAccessReset id={id} suspended={restaurant.accessStatus === 'suspended'} />}
+    {restaurant && <RestaurantAffiliate id={id} current={restaurant.affiliate || null} />}
     {restaurant && <RestaurantManagementAccess id={id} management={restaurant.management} />}
     {restaurant && <RestaurantOnlineAccess id={id} online={restaurant.online} />}
     {ready && <>
