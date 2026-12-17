@@ -44,7 +44,8 @@ function sameOriginWrite(request: Request, alsoAllowed: string[]): boolean {
   return request.headers.get('sec-fetch-site') === 'same-origin';
 }
 
-// `alsoAllowed`: outras origens aceitas só nesta rota. Nunca usar em rota com sessão.
+// `alsoAllowed`: outras origens aceitas só nesta rota. Nunca usar em rota com sessão; a única exceção é o
+// próprio site no endereço público (PUBLIC_ORIGIN) antes do lançamento, para o portal do parceiro funcionar lá.
 export async function platformApi(request: Request, path: string, alsoAllowed: string[] = []): Promise<Response> {
   try {
     if (!path.startsWith('/api/')) return Response.json({ error: 'Rota inválida' }, { status: 404 });

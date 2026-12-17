@@ -14,6 +14,12 @@ export function formatWhatsapp(value: string): string {
   return `(${digits.slice(0, 2)}) ${digits.slice(2, split)}${digits.length > split ? `-${digits.slice(split)}` : ''}`;
 }
 
+/** Código do afiliado que veio no endereço (?ref=), do link /r/<código>. Fora do formato, nada. */
+export function referralFromSearch(search: string): string {
+  const ref = (new URLSearchParams(search).get('ref') || '').trim().toUpperCase();
+  return /^[A-Z0-9]{12}$/.test(ref) ? ref : '';
+}
+
 export default function Waitlist() {
   const [whatsapp, setWhatsapp] = useState(''), [sending, setSending] = useState(false);
   const [done, setDone] = useState(false), [error, setError] = useState('');
@@ -27,10 +33,11 @@ export default function Waitlist() {
     if (!text('name') || !text('restaurantName')) { setError('Preencha o seu nome e o nome do restaurante.'); return; }
     if (whatsapp.replace(/\D/g, '').length < 10) { setError('Confira o WhatsApp: ele precisa ter o DDD e o número.'); return; }
     setSending(true);
+    const ref = referralFromSearch(window.location.search);
     try {
       const response = await fetch('/api/public/waitlist', {
         method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name: text('name'), restaurantName: text('restaurantName'), whatsapp, ...(text('email') ? { email: text('email') } : {}) }),
+        body: JSON.stringify({ name: text('name'), restaurantName: text('restaurantName'), whatsapp, ...(text('email') ? { email: text('email') } : {}), ...(ref ? { ref } : {}) }),
       });
       if (response.ok) setDone(true);
       else if (response.status === 400) setError('Confira o WhatsApp com DDD e o e-mail, e tente de novo.');

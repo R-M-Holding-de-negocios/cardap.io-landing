@@ -9,7 +9,8 @@ import PartnerTrafficSummary from '@/components/partner/PartnerTrafficSummary';
 const redirecionado = vi.fn((_destino: string) => { throw new Error('NEXT_REDIRECT'); });
 const naoAchou = vi.fn(() => { throw new Error('NEXT_NOT_FOUND'); });
 vi.mock('next/navigation', () => ({ redirect: (destino: string) => redirecionado(destino), notFound: () => naoAchou() }));
-vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'cf-connecting-ip': '203.0.113.9' }) }));
+let host = 'hml.mycardap.io';
+vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'cf-connecting-ip': '203.0.113.9', host }) }));
 
 describe('rota de indicação /r/[code]', () => {
   beforeEach(() => { redirecionado.mockClear(); naoAchou.mockClear(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
@@ -36,6 +37,16 @@ describe('rota de indicação /r/[code]', () => {
     expect(redirecionado).toHaveBeenCalledWith('/cadastro?ref=ABCDEF123456');
   });
 
+  it('antes do lançamento, no endereço público, leva para a lista de espera com o código', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ success: true })));
+    host = 'mycardap.io';
+    try {
+      const { default: ReferralPage } = await import('@/app/r/[code]/page');
+      await expect(ReferralPage({ params: Promise.resolve({ code: 'ABCDEF123456' }) })).rejects.toThrow('NEXT_REDIRECT');
+      expect(redirecionado).toHaveBeenCalledWith('/?ref=ABCDEF123456#lista');
+    } finally { host = 'hml.mycardap.io'; }
+  });
+
   it('código fora do formato não existe', async () => {
     const { default: ReferralPage } = await import('@/app/r/[code]/page');
     await expect(ReferralPage({ params: Promise.resolve({ code: 'a b' }) })).rejects.toThrow('NEXT_NOT_FOUND');
@@ -44,6 +55,6 @@ describe('rota de indicação /r/[code]', () => {
 });
 
 it('separa acesso ao link de teste e de assinatura ativa', () => {
-  const html = renderToStaticMarkup(<PartnerTrafficSummary linkVisits={12} trialCount={2} activeSubscriptionCount={3} />);
-  for (const texto of ['Acessos ao link', 'brutos', 'Restaurantes em teste', 'Assinaturas ativas']) expect(html).toContain(texto);
+  const html = renderToStaticMarkup(<PartnerTrafficSummary linkVisits={12} trialCount={2} activeSubscriptionCount={3} waitlistCount={4} />);
+  for (const texto of ['Acessos ao link', 'brutos', 'Restaurantes em teste', 'Assinaturas ativas', 'Na lista de espera', '>4<']) expect(html).toContain(texto);
 });
