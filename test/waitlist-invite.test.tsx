@@ -62,7 +62,9 @@ describe('telas do admin', () => {
   it('o cadastro manda o convite e trava o código do afiliado', async () => {
     const { readFileSync } = await import('node:fs');
     const form = readFileSync('src/app/cadastro/RegistrationForm.tsx', 'utf8');
-    expect(form).toContain("invited==='ok'?{invite}:");
-    expect(form).toContain("readOnly={invited==='ok'}");
+    expect(form).toContain("invited==='ok'?{invite}:{}");
+    expect(form).toContain('readOnly={locked}');
+    // Contato sem afiliado continua podendo digitar um cupom.
+    expect(form).toContain("!locked&&ref.trim()?{ref:");
   });
 });

@@ -40,6 +40,7 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
   // Convite pessoal da lista de espera: preenche o que a pessoa já deu e trava o código do afiliado.
   const invite=inviteTokenFrom(search.get('convite'));
   const [invited,setInvited]=useState<'none'|'loading'|'ok'|'invalid'>(invite?'loading':'none');
+  const [locked,setLocked]=useState(false);
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
   const [fieldErrors,setFieldErrors]=useState<FieldErrors>({});
@@ -69,7 +70,7 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
         const form=formRef.current,fill=(name:string,value?:string)=>{const field=form?.elements.namedItem(name);if(field instanceof HTMLInputElement&&value&&!field.value.trim())field.value=value;};
         fill('restaurantName',data.restaurantName);fill('ownerName',data.name);fill('email',data.email);
         fill('phone',(data.whatsapp||'').replace(/^(\d\d)(\d+)(\d{4})$/,'($1) $2-$3'));
-        setRef(data.ref||'');setInvited('ok');
+        if(data.ref)setRef(data.ref);setLocked(!!data.ref);setInvited('ok');
       })
       .catch(()=>{if(!controller.signal.aborted)setInvited('invalid');});
     return ()=>controller.abort();
@@ -142,7 +143,7 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
       ...(companyPayload(company,String(form.get('cpfCnpj')||''))?{company:companyPayload(company,String(form.get('cpfCnpj')||''))}:{}),
       password:String(form.get('password')||''),
       acceptTerms:form.get('acceptTerms')==='on',
-      planId,paymentMethod,...(invited==='ok'?{invite}:ref.trim()?{ref:ref.trim().toUpperCase()}:{})
+      planId,paymentMethod,...(invited==='ok'?{invite}:{}),...(!locked&&ref.trim()?{ref:ref.trim().toUpperCase()}:{})
     };
     try{
       const response=await fetch(apiUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),credentials:'same-origin'});
@@ -202,7 +203,7 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
             </div>
           </fieldset>
           <label className="block text-sm font-bold">Senha de acesso<input name="password" type="password" autoComplete="new-password" required minLength={12} aria-invalid={!!fieldErrors.password} aria-describedby={fieldErrors.password?'password-error':undefined} onInput={()=>setFieldErrors(current=>({...current,password:undefined}))} className={`mt-1 min-h-12 w-full rounded-xl border p-3 ${fieldErrors.password?'border-red-500':'border-outline'}`}/>{fieldErrors.password&&<span id="password-error" role="alert" className="mt-1 block text-xs font-bold text-red-700">{fieldErrors.password}</span>}<span className="mt-1 block text-xs font-normal text-muted">Use ao menos 12 caracteres.</span></label>
-          <label className="block text-sm font-bold">Cupom ou código de afiliado (opcional)<input value={ref} readOnly={invited==='ok'} onChange={event=>setRef(event.target.value.toUpperCase())} maxLength={12} autoComplete="off" className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3"/><span className="mt-1 block text-xs font-normal text-muted">Se tiver promoção, ela entra ao criar a conta.</span></label>
+          <label className="block text-sm font-bold">Cupom ou código de afiliado (opcional)<input value={ref} readOnly={locked} onChange={event=>setRef(event.target.value.toUpperCase())} maxLength={12} autoComplete="off" className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3"/><span className="mt-1 block text-xs font-normal text-muted">Se tiver promoção, ela entra ao criar a conta.</span></label>
           {summary&&<div role="status" className="rounded-2xl border border-action bg-peach p-4 text-sm"><p className="font-bold text-action">{summary.title}</p>{summary.lines.map(line=><p key={line} className="mt-1">{line}</p>)}</div>}
           <TermsAcceptance name="acceptTerms" error={fieldErrors.acceptTerms}/>
           <button type="submit" disabled={loading} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-6 py-3 font-bold text-white disabled:opacity-60">{loading?'Criando conta...':'Criar conta e continuar'}<ArrowRight className="h-4 w-4"/></button>
