@@ -52,3 +52,9 @@ A API do SaaS precisa estar no ar em `http://localhost:8787` para cadastro, port
 ## Antes de escrever código Next
 
 Ler o guia correspondente em `node_modules/next/dist/docs/` (ver `AGENTS.md` desta pasta).
+
+## Pré-lançamento (17/12/2026)
+
+A pedido do João, a landing sai antes do sistema, com lista de espera geral (não é a antiga, do Pro).
+Isso substitui a regra de só publicar o site com tudo pronto; o cadastro continua fechado. A chave é
+`PRELAUNCH`, em `src/lib/prelaunch.ts` do site. Detalhes: LANDING-T3 em `docs/TAREFAS.md` do sistema.
