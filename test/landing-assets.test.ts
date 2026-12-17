@@ -64,4 +64,11 @@ describe('TDD: Background Cênico & Despojado com Ícones Pastel', () => {
     expect(pagina).not.toContain('LANDING_ICONS');
     expect(pagina).toContain('/landing/pedidos-notebook.webp');
   });
+
+  // 17/12/2026: no 4G fraco, o logo de 429 KB atrasava a imagem principal.
+  it('as imagens da abertura são leves no celular', () => {
+    const kb = (file: string) => fs.statSync(path.join(process.cwd(), 'public', file)).size / 1024;
+    for (const file of ['logo-cardapio-dark.png', 'logo-cardapio-light.png']) expect(kb(file), file).toBeLessThan(40);
+    for (const file of ['landing/pedidos-notebook-1000.webp', 'landing/explorar-400.webp']) expect(kb(file), file).toBeLessThan(60);
+  });
 });

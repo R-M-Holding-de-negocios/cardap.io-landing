@@ -81,11 +81,14 @@ describe('página inicial: o que é anunciado', () => {
 });
 
 describe('página inicial: imagens', () => {
-  const sources = [...everything.matchAll(/['"](\/landing\/[^'"]+)['"]/g)].map(match => match[1]);
+  const sources = [...everything.matchAll(/\/landing\/[\w-]+\.\w+/g)].map(match => match[0]);
   it('toda imagem citada existe em public/landing e tem tamanho declarado', () => {
     expect(sources.length).toBeGreaterThanOrEqual(8);
     for (const src of sources) expect(existsSync(`public${src}`), src).toBe(true);
-    expect(everything).not.toMatch(/<img\s/);
+    // <img> só nas duas da abertura, que têm versão menor para o celular (17/12/2026).
+    const tags = everything.match(/<img\s[^>]*>/g) ?? [];
+    expect(tags).toHaveLength(2);
+    for (const tag of tags) { expect(tag).toContain('srcSet='); expect(tag).toMatch(/width=\{\d+\} height=\{\d+\}/); }
   });
   it('só a abertura é carregada na frente; as composições alternativas não são publicadas', () => {
     expect(page.match(/loading="eager"/g)?.length).toBe(2);

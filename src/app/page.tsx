@@ -120,8 +120,11 @@ export default function HomePage() {
             {/* O briefing previa uma capa única; ela é montada aqui com as duas capturas que vieram. */}
             <div className="lp-hero-visual" role="img" aria-label="Painel de pedidos do restaurante no notebook e cardápio digital no celular.">
               <div className="lp-glow" aria-hidden="true" />
-              <Image className="lp-hero-notebook" src="/landing/pedidos-notebook.webp" alt="" width={1672} height={928} sizes="(min-width: 1100px) 900px, 88vw" loading="eager" fetchPriority="high" />
-              <Image className="lp-hero-phone" src="/landing/explorar.webp" alt="" width={810} height={1296} sizes="(min-width: 1100px) 250px, 28vw" loading="eager" />
+              {/* <img> de propósito: as imagens não passam pelo otimizador do Next, então só assim o celular baixa a versão menor. */}
+              {/* eslint-disable @next/next/no-img-element */}
+              <img className="lp-hero-notebook" src="/landing/pedidos-notebook.webp" srcSet="/landing/pedidos-notebook-1000.webp 1000w, /landing/pedidos-notebook.webp 1672w" alt="" width={1672} height={928} sizes="(min-width: 1100px) 900px, 96vw" loading="eager" fetchPriority="high" />
+              <img className="lp-hero-phone" src="/landing/explorar.webp" srcSet="/landing/explorar-400.webp 400w, /landing/explorar.webp 810w" alt="" width={810} height={1296} sizes="(min-width: 1100px) 250px, 28vw" loading="eager" />
+              {/* eslint-enable @next/next/no-img-element */}
             </div>
           </div>
         </section>
@@ -156,7 +159,7 @@ export default function HomePage() {
           <div className="lp-wrap lp-split lp-split-visual-first">
             <div className="lp-waiter">
               <div className="lp-waiter-phone">
-                <Image src="/landing/garcom.png" alt="Tela do garçom com as mesas que ele assumiu e os itens pendentes de entrega." width={339} height={540} sizes="320px" loading="lazy" />
+                <Image src="/landing/garcom.webp" alt="Tela do garçom com as mesas que ele assumiu e os itens pendentes de entrega." width={339} height={540} sizes="320px" loading="lazy" />
               </div>
               <ul className="lp-notices" aria-label="Exemplo de atendimento">
                 {NOTICES.map(({ Icon, text }) => <li key={text}><Icon aria-hidden="true" /><span>{text}</span></li>)}

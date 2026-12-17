@@ -10,7 +10,7 @@ afterEach(() => { vi.unstubAllGlobals(); delete process.env.SITE_ORIGIN; delete 
 
 describe('endereço público antes do lançamento', () => {
   it('abre a página, os textos legais, a lista e os arquivos', () => {
-    for (const path of ['/', '/termos-de-uso', '/politica-de-privacidade', '/politica-de-cookies', '/api/public/waitlist', '/og-cardapio.png', '/landing/garcom.png', '/fonts/dm-sans-400.ttf'])
+    for (const path of ['/', '/termos-de-uso', '/politica-de-privacidade', '/politica-de-cookies', '/api/public/waitlist', '/og-cardapio.png', '/landing/garcom.webp', '/fonts/dm-sans-400.ttf'])
       expect(prelaunchGate('mycardap.io', path), path).toBeNull();
   });
   it('fecha admin e API e leva cadastro, login e parceiros para a lista', () => {

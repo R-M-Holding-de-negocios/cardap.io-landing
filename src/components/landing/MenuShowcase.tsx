@@ -9,7 +9,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 const MODELS = [
   { label: 'Cartões', src: '/landing/explorar.webp', width: 810, height: 1296, alt: 'Cardápio em cartões, um prato por vez, mostrando o Burger bacon.', text: 'Um prato por vez, em cartões que o cliente passa com o dedo.' },
   { label: 'Grade', src: '/landing/cardapio-escuro.webp', width: 810, height: 1296, alt: 'Cardápio em grade, com fotos e preços de vários pratos na mesma tela.', text: 'Todos os pratos à vista, com busca e categorias no topo.' },
-  { label: 'Tema claro', src: '/landing/cardapio-claro.png', width: 339, height: 540, alt: 'Cardápio em tema claro, com o destaque da casa no topo.', text: 'Fundo claro, com os destaques da casa em primeiro plano.' },
+  { label: 'Tema claro', src: '/landing/cardapio-claro.webp', width: 339, height: 540, alt: 'Cardápio em tema claro, com o destaque da casa no topo.', text: 'Fundo claro, com os destaques da casa em primeiro plano.' },
 ];
 const PLACES = ['front', 'right', 'left'] as const;
 
