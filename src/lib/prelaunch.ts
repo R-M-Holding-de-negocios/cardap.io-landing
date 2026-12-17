@@ -1,4 +1,4 @@
-// Pré-lançamento (LANDING-T3, pedido do João em 17/12/2026): enquanto o sistema não abre, a página
+// Pré-lançamento (LANDING-T4, pedido do João em 17/12/2026): enquanto o sistema não abre, a página
 // inicial oferece a lista de espera no lugar do cadastro, e o endereço público só atende a página,
 // os textos legais e a própria lista. Cadastro, admin e portal do parceiro continuam no endereço de
 // homologação. No lançamento: PRELAUNCH = false e conferir /cadastro em mycardap.io.

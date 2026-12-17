@@ -1,4 +1,4 @@
-// Pré-lançamento (LANDING-T3, 17/12/2026): mycardap.io mostra a página e a lista de espera, e mais nada.
+// Pré-lançamento (LANDING-T4, 17/12/2026): mycardap.io mostra a página e a lista de espera, e mais nada.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import { prelaunchGate } from '@/lib/prelaunch';

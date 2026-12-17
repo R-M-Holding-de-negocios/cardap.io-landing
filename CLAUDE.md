@@ -57,4 +57,4 @@ Ler o guia correspondente em `node_modules/next/dist/docs/` (ver `AGENTS.md` des
 
 A pedido do João, a landing sai antes do sistema, com lista de espera geral (não é a antiga, do Pro).
 Isso substitui a regra de só publicar o site com tudo pronto; o cadastro continua fechado. A chave é
-`PRELAUNCH`, em `src/lib/prelaunch.ts` do site. Detalhes: LANDING-T3 em `docs/TAREFAS.md` do sistema.
+`PRELAUNCH`, em `src/lib/prelaunch.ts` do site. Detalhes: LANDING-T4 em `docs/TAREFAS.md` do sistema.
