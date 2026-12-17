@@ -12,12 +12,13 @@ const promo = (over: Partial<SignupPromotion> = {}): SignupPromotion => ({ trial
 const flat = (lines: string[]) => lines.map(line => line.replace(/ /g, ' '));
 
 describe('promoção no portal do afiliado', () => {
-  it('teste grátis, desconto nos planos contratáveis, prazo e a regra da comissão', () => {
+  it('teste grátis, desconto nos três planos (o Pro é contratável desde 03/12), prazo e a regra da comissão', () => {
     expect(flat(partnerPromotionLines(promo()))).toEqual([
       '14 dias grátis para o restaurante. Um teste grátis por CPF/CNPJ.',
       '20% de desconto nas 2 primeiras mensalidades, no Pix e no cartão:',
       'Básico: R$ 47,20, depois R$ 59,00/mês.',
       'Essencial: R$ 71,20, depois R$ 89,00/mês.',
+      'Pro: R$ 103,20, depois R$ 129,00/mês.',
       'Válida para cadastros até 31/12/2026.',
       'Durante o teste grátis não há comissão. Nas mensalidades com desconto, a comissão é calculada sobre o valor com desconto.',
     ]);
@@ -33,6 +34,7 @@ describe('promoção no portal do afiliado', () => {
       '20% de desconto na primeira mensalidade, no Pix e no cartão:',
       'Básico: R$ 47,20, depois R$ 59,00/mês.',
       'Essencial: R$ 71,20, depois R$ 89,00/mês.',
+      'Pro: R$ 103,20, depois R$ 129,00/mês.',
       'Nas mensalidades com desconto, a comissão é calculada sobre o valor com desconto.',
     ]);
   });

@@ -23,8 +23,8 @@ export function promotionSummary(promotion: SignupPromotion | null, planId: stri
 }
 
 // Portal do afiliado: a promoção vigente dele, só leitura. Mostra os planos contratáveis
-// (o Pro está "em breve" no lançamento).
-const PARTNER_PLANS: Record<string, string> = { basic: 'Básico', essential: 'Essencial' };
+// (os três planos se contratam desde 03/12/2026).
+const PARTNER_PLANS: Record<string, string> = { basic: 'Básico', essential: 'Essencial', pro: 'Pro' };
 export function partnerPromotionLines(promotion: SignupPromotion): string[] {
   const lines: string[] = [];
   if (promotion.trialDays > 0) lines.push(`${promotion.trialDays} dias grátis para o restaurante. Um teste grátis por CPF/CNPJ.`);
