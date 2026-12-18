@@ -124,7 +124,7 @@ export default function ParceirosPage() {
               </div>
               <h3 className="text-xl font-black text-muted">Acompanhamento das comissões</h3>
               <p className="text-sm text-muted leading-relaxed">
-                As comissões registradas aparecem no portal após a confirmação do pagamento. As comissões fecham por mês: o que os seus restaurantes pagaram em um mês é repassado em um único Pix no dia 10 do mês seguinte, sem valor mínimo. Antes do primeiro repasse é preciso ter dois restaurantes distintos aprovados e pagando. O cancelamento nos primeiros 7 dias elimina a comissão daquele pagamento, mesmo sem reembolso ao restaurante; devolução ou contestação posterior é descontada do fechamento seguinte.
+                As comissões registradas aparecem no portal após a confirmação do pagamento. As comissões fecham por mês: o que os seus restaurantes pagaram em um mês é repassado em um único Pix no dia 10 do mês seguinte, sem valor mínimo. Antes do primeiro repasse é preciso ter dois restaurantes distintos aprovados e pagando. Se o restaurante cancelar, as comissões já ganhas continuam suas; devolução ou contestação de uma mensalidade é descontada.
               </p>
             </div>
 

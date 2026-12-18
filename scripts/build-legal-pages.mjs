@@ -24,7 +24,6 @@ const DOCS = [
     swaps: [
       ['Os prazos abaixo são aplicados por uma rotina automática do sistema. **(depende da F3-T29, segunda\nparte, nas linhas que não dizem "Já é automático"; todos os prazos foram confirmados pelo João em 01/12/2026)**',
        'Estes são os prazos que adotamos. A exclusão já é automática nas linhas que dizem isso; nas demais, a\nrotina automática está em implantação.'],
-      ['Mudanças relevantes serão avisadas **[PENDENTE: canal]**.', 'As mudanças são publicadas nesta página.'],
       [' (decisão do João de 12/12/2026)', ''],
       ['; base proposta: exercício regular de direitos, a confirmar na revisão jurídica)', '; base legal: exercício regular de direitos)'],
       ['Exercício regular de direitos (a confirmar na revisão jurídica)', 'Exercício regular de direitos'],
@@ -41,10 +40,7 @@ const DOCS = [
   },
   {
     file: 'termos-afiliados.md', route: 'termos-de-afiliados', title: 'Termos do Programa de Afiliados', component: 'AffiliateTermsPage', first: '## 1. Partes e objeto', sections: 14,
-    swaps: [
-      ['Podemos alterar estes Termos, inclusive o percentual, para comissões futuras. **[PENDENTE:\nantecedência e canal do aviso.]** A versão e a data ficam no topo.',
-       'Podemos alterar estes Termos, inclusive o percentual, para comissões futuras. A versão e a data ficam no topo.'],
-    ],
+    swaps: [],
   },
   {
     file: 'termos-do-cliente.md', route: 'termos-do-cliente', title: 'Termos de Uso para Clientes', component: 'CustomerTermsPage', first: '## 1. Quem somos e para quem valem estes Termos', sections: 14,

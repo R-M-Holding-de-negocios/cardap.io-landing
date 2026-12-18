@@ -11,8 +11,8 @@ describe('fechamento mensal da comissão do afiliado', () => {
     expect(page).toContain('dia 10');
     expect(page).not.toContain('7 dias de conferência');
     expect(page).not.toContain('após 7 dias de conferência');
-    // O cancelamento nos 7 dias é outra regra (reembolso ao restaurante) e continua escrita.
-    expect(page).toContain('cancelamento nos primeiros 7 dias');
+    // Cancelar sem devolução não anula comissão (decisão de 18/12/2026).
+    expect(page).toContain('Se o restaurante cancelar, as comissões já ganhas continuam suas');
   });
 
   it('o aviso de liberação mostra o próximo dia 10, o valor a receber e o que há a descontar', () => {

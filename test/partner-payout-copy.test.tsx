@@ -17,9 +17,8 @@ it('fala de comissão registrada sem prometer repasse automático', () => {
   expect(html).toContain('20%');
   expect(html).toContain('dois restaurantes');
   expect(html).toContain('dia 10 do mês seguinte');
-  // Os 7 dias que continuam na página são os do cancelamento (F3-T27), que é outra regra: o
-  // cancelamento nesse prazo elimina a comissão daquele pagamento.
-  expect(html).toContain('cancelamento nos primeiros 7 dias');
+  // Cancelar sem devolução não anula comissão (decisão de 18/12/2026).
+  expect(html).toContain('Se o restaurante cancelar, as comissões já ganhas continuam suas');
   expect(html).not.toContain('validação operacional');
 });
 
