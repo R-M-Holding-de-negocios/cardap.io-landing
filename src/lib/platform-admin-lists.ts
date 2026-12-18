@@ -27,6 +27,8 @@ const AUDIT_ACTIONS: Record<string, string> = {
   pix_key_viewed: 'Viu a chave Pix', payout_approved: 'Aprovou repasse', payout_paid: 'Registrou Pix pago', payout_canceled: 'Cancelou repasse',
   payout_taxes: 'Calculou os descontos do repasse', payout_invoice_registered: 'Registrou a nota do afiliado', tax_table_created: 'Cadastrou tabela de imposto', tax_table_confirmed: 'Confirmou tabela de imposto',
   'restaurant.affiliate_set': 'Definiu o afiliado do restaurante', 'waitlist.invite_created': 'Gerou convite da lista de espera',
+  payout_transfer_requested: 'Enviou o Pix do repasse', payout_reference_replaced: 'Trocou a referência do repasse pela do Pix',
+  service_invoice_issued: 'Registrou a nota da mensalidade', service_invoice_canceled: 'Cancelou a nota da mensalidade',
   support_assign: 'Assumiu o chamado', support_note: 'Nota no chamado', support_close: 'Encerrou o chamado', support_reopen: 'Reabriu o chamado',
   'customer.suspend': 'Suspendeu a conta do cliente', 'customer.reactivate': 'Reativou a conta do cliente',
   user_password_reset_issued: 'Gerou link de nova senha', user_password_reset_used: 'Usou o link de nova senha', platform_admin_recovery: 'Recuperação de acesso do administrador',

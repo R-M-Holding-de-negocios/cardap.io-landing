@@ -115,4 +115,6 @@ it('convite da lista e afiliado definido aparecem em português na auditoria', a
   const { auditActionLabel } = await import('@/lib/platform-admin-lists');
   expect(auditActionLabel('support', 'waitlist.invite_created')).toBe('Gerou convite da lista de espera');
   expect(auditActionLabel('restaurant', 'restaurant.affiliate_set')).toBe('Definiu o afiliado do restaurante');
+  expect(auditActionLabel('payout', 'payout_transfer_requested')).toBe('Enviou o Pix do repasse');
+  for (const code of ['payout_reference_replaced', 'service_invoice_issued', 'service_invoice_canceled']) expect(auditActionLabel('', code), code).not.toBe(code);
 });
