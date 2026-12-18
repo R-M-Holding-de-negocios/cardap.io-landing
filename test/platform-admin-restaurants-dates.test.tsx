@@ -18,6 +18,11 @@ describe('datas e textos', () => {
     expect(dateText(null)).toBe('—');
     expect(agoText(NOW - 3 * 60 * 60 * 1000, NOW)).toBe('hoje');
     expect(agoText(NOW - DAY, NOW)).toBe('ontem');
+    // Conta o dia do calendário em Brasília, não blocos de 24 horas.
+    const morning = Date.parse('2026-12-18T10:54:00-03:00');
+    expect(agoText('2026-12-17T20:18:00-03:00', morning)).toBe('ontem');
+    expect(agoText('2026-12-16T20:00:00-03:00', morning)).toBe('há 2 dias');
+    expect(agoText('2026-12-18T00:01:00-03:00', Date.parse('2026-12-18T23:59:00-03:00'))).toBe('hoje');
     expect(agoText(NOW - 5 * DAY, NOW)).toBe('há 5 dias');
     expect(agoText(NOW - 95 * DAY, NOW)).toBe('há 3 meses');
     expect(agoText(null, NOW)).toBe('nunca entrou');

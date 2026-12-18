@@ -105,3 +105,14 @@ it('na ficha do afiliado, nenhum bloco repete a chave do outro', async () => {
   expect(keys.length).toBe(5);
   expect(new Set(keys).size).toBe(keys.length);
 });
+
+it('o histórico da ficha recarrega quando o saldo muda', async () => {
+  const { readFileSync } = await import('node:fs');
+  expect(readFileSync('src/app/admin/(panel)/affiliates/page.tsx', 'utf8')).toContain('<AffiliateLedger key={`ledger-${detail.id}-${detail.balanceCents}`}');
+});
+
+it('convite da lista e afiliado definido aparecem em português na auditoria', async () => {
+  const { auditActionLabel } = await import('@/lib/platform-admin-lists');
+  expect(auditActionLabel('support', 'waitlist.invite_created')).toBe('Gerou convite da lista de espera');
+  expect(auditActionLabel('restaurant', 'restaurant.affiliate_set')).toBe('Definiu o afiliado do restaurante');
+});

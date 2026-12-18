@@ -19,11 +19,13 @@ export function dateText(value: string | number | null | undefined): string {
   const time = typeof value === 'number' ? value : value ? Date.parse(value) : Number.NaN;
   return Number.isNaN(time) ? '—' : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(time);
 }
+/** Número do dia do calendário em Brasília (UTC-3, sem horário de verão). */
+const brasiliaDay = (time: number) => Math.floor((time - 3 * 60 * 60 * 1000) / DAY);
 /** "hoje", "ontem", "há 5 dias", "há 3 meses"; "nunca entrou" quando não há registro. */
 export function agoText(value: string | number | null | undefined, now = Date.now()): string {
   const time = typeof value === 'number' ? value : value ? Date.parse(value) : Number.NaN;
   if (Number.isNaN(time)) return 'nunca entrou';
-  const days = Math.floor((now - time) / DAY);
+  const days = brasiliaDay(now) - brasiliaDay(time);
   if (days <= 0) return 'hoje';
   if (days === 1) return 'ontem';
   if (days < 60) return `há ${days} dias`;
