@@ -48,6 +48,7 @@ const PLANS = [
       'Cadastro de categorias e produtos',
       'Fotos, vídeos e controle de disponibilidade dos produtos',
       'Pedidos enviados ao painel do restaurante',
+      'Pedido de conta pelo celular do cliente',
     ],
     action: 'Continuar com o Básico',
   },
@@ -59,7 +60,7 @@ const PLANS = [
     features: [
       'Tudo do Básico',
       'Modelos Crush, Passarela, Conversas & Status e Reels',
-      'Chamadas de garçom e solicitações de conta',
+      'Chamadas de garçom',
       'Fila de atendimento no celular da equipe e na TV',
       'Relatórios por período ou turno',
       'Exportação de relatórios em CSV',
