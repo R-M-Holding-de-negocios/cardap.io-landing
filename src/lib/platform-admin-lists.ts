@@ -23,6 +23,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
   'restaurant.erasure_hold': 'Segurou a exclusão dos dados', 'restaurant.erasure_release': 'Soltou a exclusão dos dados',
   'restaurant.online_enable': 'Ligou o cardápio online', 'restaurant.online_disable': 'Desligou o cardápio online',
   affiliate_promotion_set: 'Mudou a promoção do afiliado', affiliate_password_reset_issued: 'Gerou link de nova senha', affiliate_password_reset_used: 'Afiliado usou o link de nova senha',
+  affiliate_tax_profile_saved: 'Afiliado mudou o cadastro fiscal', affiliate_tax_profile_confirmed: 'Confirmou o cadastro fiscal do afiliado',
   pix_key_viewed: 'Viu a chave Pix', payout_approved: 'Aprovou repasse', payout_paid: 'Registrou Pix pago', payout_canceled: 'Cancelou repasse',
   support_assign: 'Assumiu o chamado', support_note: 'Nota no chamado', support_close: 'Encerrou o chamado', support_reopen: 'Reabriu o chamado',
   'customer.suspend': 'Suspendeu a conta do cliente', 'customer.reactivate': 'Reativou a conta do cliente',

@@ -10,6 +10,7 @@ import PartnerPromotion from '@/components/partner/PartnerPromotion';
 import type { SignupPromotion } from '@/lib/signup-promotion';
 import AffiliateLedger from '@/components/partner/AffiliateLedger';
 import PayoutEligibilityNotice from '@/components/partner/PayoutEligibilityNotice';
+import PartnerTaxProfile from '@/components/partner/PartnerTaxProfile';
 import PartnerLegalNotice from '@/components/partner/PartnerLegalNotice';
 
 type Restaurant={name:string;status:string;referredAt:string;earningsCents:number};
@@ -33,6 +34,7 @@ export default function PartnerPortalPage(){
    <section className="rounded-3xl bg-white border border-outline p-6"><h2 className="text-sm font-bold text-muted">Restaurantes indicados</h2><p className="text-3xl font-black">{dashboard.restaurantCount}</p></section>
    <PartnerFinancialSummary earningsCents={dashboard.earningsCents} balanceCents={dashboard.balanceCents} availableCents={dashboard.availableCents} paidCents={dashboard.paidCents}/>
    <PayoutEligibilityNotice qualifiedRestaurantCount={dashboard.qualifiedRestaurantCount} minimumRestaurantCount={dashboard.minimumRestaurantCount} pendingCycleCents={dashboard.pendingCycleCents} pendingDeductionCents={dashboard.pendingDeductionCents} nextPayoutAt={dashboard.nextPayoutAt}/>
+   <PartnerTaxProfile/>
    <PartnerTrafficSummary linkVisits={dashboard.linkVisits} trialCount={dashboard.trialCount} activeSubscriptionCount={dashboard.activeSubscriptionCount} waitlistCount={dashboard.waitlistCount??0}/>
    <AffiliateLedger/>
    <section className="rounded-3xl bg-white border border-outline p-6"><h2 className="font-black text-muted mb-4">Restaurantes</h2>{dashboard.restaurants.length===0?<p className="text-sm text-muted">Nenhum restaurante indicado ainda.</p>:<div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="p-2">Restaurante</th><th className="p-2">Cadastro</th><th className="p-2">Situação</th><th className="p-2">Comissões</th></tr></thead><tbody>{dashboard.restaurants.map((restaurant,index)=><tr key={`${restaurant.name}-${index}`}><td className="p-2">{restaurant.name}</td><td className="p-2">{new Date(restaurant.referredAt).toLocaleDateString('pt-BR')}</td><td className="p-2">{restaurant.status}</td><td className="p-2">{money(restaurant.earningsCents)}</td></tr>)}</tbody></table></div>}</section>
