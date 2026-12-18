@@ -9,7 +9,7 @@ export const SEARCH_WAIT_MS = 400;
 export const AFFILIATE_SORT_OPTIONS = [['newest', 'Mais novos primeiro'], ['oldest', 'Mais antigos primeiro'], ['name', 'Nome (A a Z)'], ['restaurants', 'Mais indicações']] as const;
 export const SUPPORT_SORT_OPTIONS = [['newest', 'Mais novos primeiro'], ['oldest', 'Mais antigos primeiro'], ['updated', 'Última movimentação']] as const;
 
-export const AFFILIATE_STATUS_LABELS: Record<string, string> = { pending: 'Pendente', approved: 'Aprovado', rejected: 'Rejeitado', suspended: 'Suspenso' };
+export const AFFILIATE_STATUS_LABELS: Record<string, string> = { pending: 'Pendente', approved: 'Aprovado', rejected: 'Rejeitado', suspended: 'Suspenso', ended: 'Encerrado' };
 export const REFERRAL_STATUS_LABELS: Record<string, string> = { pending: 'Aguardando revisão', approved: 'Aprovada', rejected: 'Rejeitada' };
 export const PAYOUT_STATUS_LABELS: Record<string, string> = { approved: 'Aprovado', paid: 'Pago', canceled: 'Cancelado' };
 export const SUPPORT_ACTION_LABELS: Record<string, string> = { assign: 'Assumiu o chamado', note: 'Nota interna', close: 'Encerrou', reopen: 'Reabriu' };
@@ -22,6 +22,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
   'restaurant.management_enable': 'Ligou a Gestão', 'restaurant.management_disable': 'Desligou a Gestão',
   'restaurant.erasure_hold': 'Segurou a exclusão dos dados', 'restaurant.erasure_release': 'Soltou a exclusão dos dados',
   'restaurant.online_enable': 'Ligou o cardápio online', 'restaurant.online_disable': 'Desligou o cardápio online',
+  affiliate_ended: 'Encerrou a participação do afiliado',
   affiliate_promotion_set: 'Mudou a promoção do afiliado', affiliate_password_reset_issued: 'Gerou link de nova senha', affiliate_password_reset_used: 'Afiliado usou o link de nova senha',
   affiliate_tax_profile_saved: 'Afiliado mudou o cadastro fiscal', affiliate_tax_profile_confirmed: 'Confirmou o cadastro fiscal do afiliado',
   pix_key_viewed: 'Viu a chave Pix', payout_approved: 'Aprovou repasse', payout_paid: 'Registrou Pix pago', payout_canceled: 'Cancelou repasse',

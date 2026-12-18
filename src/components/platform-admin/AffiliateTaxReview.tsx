@@ -16,7 +16,7 @@ export default function AffiliateTaxReview({ affiliateId, status, profile, onSav
     } catch (e) { setError(e instanceof Error ? e.message : 'Cadastro não confirmado.'); }
     finally { setBusy(false); }
   }
-  if (!profile || !value || !['approved', 'suspended'].includes(status)) return null;
+  if (!profile || !value || !['approved', 'suspended', 'ended'].includes(status)) return null;
   return <form onSubmit={confirm} className="space-y-3 rounded-xl border border-outline p-4">
     <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-black">Cadastro fiscal</h3><strong className="rounded-full bg-peach px-3 py-1 text-sm">{taxProfileStatus(profile)}{profile.confirmedAt ? ` em ${new Date(profile.confirmedAt).toLocaleDateString('pt-BR')}` : ''}</strong></div>
     {!profile.personType ? <p className="text-sm text-muted">Este afiliado está sem CPF ou CNPJ no cadastro. Sem isso, não dá para confirmar nem criar repasse.</p> : <>
