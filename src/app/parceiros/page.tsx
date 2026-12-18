@@ -154,7 +154,7 @@ export default function ParceirosPage() {
                 <p className="text-sm text-muted">
                   Arraste para simular o número de restaurantes da sua região usando o Cardap.io.
                 </p>
-                <p className="text-sm text-muted">Exemplo com plano Pro de R$ 129 por mês. A simulação usa 20% do preço antes das taxas; a comissão real usa o valor líquido recebido e pode ser menor. O repasse exige dois restaurantes válidos e sai no dia 10 do mês seguinte ao pagamento.</p>
+                <p className="text-sm text-muted">Exemplo com plano Pro de R$ 129 por mês. A simulação mostra o máximo: 20% do preço cheio. A comissão real é 20% do valor recebido depois da tarifa do meio de pagamento, então fica um pouco abaixo. Quem recebe com CPF tem desconto de INSS e Imposto de Renda no repasse; quem recebe com CNPJ envia nota fiscal antes do pagamento. O repasse exige dois restaurantes válidos e sai no dia 10 do mês seguinte ao pagamento.</p>
               </div>
 
               {/* Slider */}
@@ -179,7 +179,7 @@ export default function ParceirosPage() {
               {/* Commission Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-outline text-center">
                 <div className="p-6 bg-peach rounded-2xl border border-outline">
-                  <span className="text-sm text-muted uppercase font-bold">Comissão mensal estimada:</span>
+                  <span className="text-sm text-muted uppercase font-bold">Comissão mensal de até:</span>
                   <div className="text-3xl sm:text-4xl font-black text-emerald-700 mt-1">
                     {money(monthlyCommission)}
                     <span className="text-sm text-muted font-normal block">/mês neste cenário simulado</span>
@@ -187,7 +187,7 @@ export default function ParceirosPage() {
                 </div>
 
                 <div className="p-6 bg-peach rounded-2xl border border-outline">
-                  <span className="text-sm text-muted uppercase font-bold">Estimativa em 12 meses:</span>
+                  <span className="text-sm text-muted uppercase font-bold">Em 12 meses, até:</span>
                   <div className="text-3xl sm:text-4xl font-black text-action mt-1">
                     {money(annualCommission)}
                     <span className="text-sm text-muted font-normal block">se houver 12 pagamentos por indicação, antes das taxas</span>

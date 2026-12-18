@@ -8,10 +8,12 @@ import { useState } from 'react';
 export type InvoiceAddress = { cep?: string; street?: string; number?: string; complement?: string; district?: string; city?: string; state?: string };
 export type InvoiceRow = {
   id: string; status: string; amountCents: number; paymentId: string; createdAt: string;
-  number: string | null; accessKey: string | null; pdfUrl: string | null; issuedAt: string | null; failReason: string | null;
+  number: string | null; accessKey: string | null; pdfUrl: string | null; issuedAt: string | null; failReason: string | null; cancelDueAt: string | null;
   establishmentId: string; restaurantName: string; legalName: string; cpfCnpj: string; email: string; planName: string;
   address: InvoiceAddress | null; description: string;
 };
+/** Dados de preenchimento da nota (regras da contadora, 18/12/2026). O NBS só aparece quando confirmado. */
+export type InvoiceFiscal = { serviceItem: string; nationalCode: string; nbs: string | null; issRetained: boolean };
 
 export const EMISSOR = 'https://www.nfse.gov.br/EmissorNacional';
 // Espaço normal no lugar do espaço fixo do Intl: este texto é feito para ser copiado e colado.
@@ -21,7 +23,7 @@ const doc = (value: string) => value.length === 14 ? value.replace(/^(\d{2})(\d{
 const cep = (value: string) => value.replace(/^(\d{5})(\d{3})$/, '$1-$2');
 
 /** O texto que o João cola no Emissor Nacional: uma linha por campo, na ordem em que ele pede. */
-export function noteText(item: InvoiceRow) {
+export function noteText(item: InvoiceRow, fiscal: InvoiceFiscal) {
   const a = item.address || {};
   const rua = [a.street, a.number].filter(Boolean).join(', ');
   return [
@@ -35,29 +37,30 @@ export function noteText(item: InvoiceRow) {
     `CEP: ${cep(a.cep || '')}`,
     `Valor: ${money(item.amountCents)}`,
     `Descrição: ${item.description}`,
+    `Item da LC 116: ${fiscal.serviceItem}`,
+    `Código de tributação nacional: ${fiscal.nationalCode}`,
+    `NBS: ${fiscal.nbs || 'a confirmar com a contadora'}`,
+    `ISS retido: ${fiscal.issRetained ? 'sim' : 'não'}`,
   ].join('\n');
 }
 
-/** Contador do teto do MEI (R$ 81.000 por ano): fala em dinheiro e avisa antes de apertar. */
-export function ceilingNote(last12mCents: number, ceilingCents: number) {
-  const level = last12mCents > ceilingCents ? 'over' : last12mCents >= ceilingCents * 0.8 ? 'warn' : 'ok';
-  const base = `${money(last12mCents)} de ${money(ceilingCents)} nos últimos 12 meses`;
-  const text = level === 'over' ? `${base} — o faturamento passou do teto do MEI. Fale com um contador.`
-    : level === 'warn' ? `${base} — está chegando perto do teto do MEI. Vale falar com um contador antes.`
-    : base;
-  return { level, text };
+/** Prazo para cancelar no emissor a nota de um pagamento estornado (Feira de Santana: dia 5 do mês seguinte). */
+export function cancelNote(due: string, now = new Date()) {
+  const [y, m, d] = due.split('-');
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(now);
+  const late = today > due;
+  return { late, text: late ? `O prazo passou em ${d}/${m}/${y}: cancele no emissor e, se ele recusar, fale com a contadora.` : `Cancelar no emissor até ${d}/${m}/${y}` };
 }
-
 const STATUS: Record<string, string> = { pending: 'A emitir', requesting: 'Emitindo', issued: 'Emitida', failed: 'Falhou', canceled: 'Cancelada' };
 const th = 'p-3 text-xs font-black uppercase tracking-wide', td = 'p-3 align-top';
 
-export default function InvoiceTable({ items, onIssued }: { items: InvoiceRow[]; onIssued: (id: string, data: { number: string; accessKey: string; link: string }) => void }) {
+export default function InvoiceTable({ items, fiscal, onIssued, onCanceled }: { items: InvoiceRow[]; fiscal: InvoiceFiscal; onIssued: (id: string, data: { number: string; accessKey: string; link: string }) => void; onCanceled: (id: string, protocol: string) => void }) {
   const [open, setOpen] = useState('');
   const [number, setNumber] = useState(''), [accessKey, setAccessKey] = useState(''), [link, setLink] = useState('');
-  const [copied, setCopied] = useState('');
+  const [copied, setCopied] = useState(''), [protocol, setProtocol] = useState('');
   if (!items.length) return <p className="rounded-2xl border border-outline bg-white p-6 text-muted">Nenhuma nota por enquanto. Cada mensalidade paga aparece aqui.</p>;
   async function copy(item: InvoiceRow) {
-    try { await navigator.clipboard.writeText(noteText(item)); setCopied(item.id); } catch { setCopied(''); }
+    try { await navigator.clipboard.writeText(noteText(item, fiscal)); setCopied(item.id); } catch { setCopied(''); }
   }
   return <div className="overflow-x-auto rounded-2xl border border-outline bg-white"><table className="w-full min-w-[820px] text-left text-sm"><thead className="bg-peach"><tr>
     <th className={th}>Restaurante</th><th className={th}>Plano</th><th className={th}>Valor</th><th className={th}>Pago em</th><th className={th}>Situação</th><th className={th}>Ação</th>
@@ -70,8 +73,13 @@ export default function InvoiceTable({ items, onIssued }: { items: InvoiceRow[];
       {item.status === 'issued' && <span className="block text-xs text-muted">nº {item.number} · {date(item.issuedAt)}</span>}
       {item.pdfUrl && <a className="block text-xs font-bold text-action underline" href={item.pdfUrl} target="_blank" rel="noreferrer">{item.pdfUrl}</a>}
       {item.failReason && <span className="mt-1 block text-xs text-muted">{item.failReason}</span>}
+      {item.status === 'issued' && item.cancelDueAt && <strong className={`mt-1 block text-xs ${cancelNote(item.cancelDueAt).late ? 'text-red-700' : 'text-action'}`}>Pagamento estornado. {cancelNote(item.cancelDueAt).text}</strong>}
     </td>
-    <td className={td}>{item.status === 'issued' ? '—' : <div className="flex flex-col gap-2">
+    <td className={td}>{item.status === 'issued' && item.cancelDueAt ? <form className="flex flex-col gap-2" onSubmit={event => { event.preventDefault(); onCanceled(item.id, protocol); setProtocol(''); }}>
+      <a href={EMISSOR} target="_blank" rel="noreferrer" className="min-h-11 rounded-full border border-outline px-4 py-2.5 text-center font-bold text-action">Abrir o Emissor Nacional</a>
+      <label className="text-xs font-bold">Protocolo do cancelamento<input value={protocol} onChange={e => setProtocol(e.target.value)} required maxLength={120} className="mt-1 min-h-11 w-full rounded-xl border border-outline px-3" /></label>
+      <button type="submit" className="min-h-11 rounded-full bg-action px-4 font-bold text-white">Registrar cancelamento</button>
+    </form> : item.status === 'issued' ? '—' : <div className="flex flex-col gap-2">
       <button type="button" onClick={() => void copy(item)} className="min-h-11 rounded-full border border-outline px-4 font-bold text-action">{copied === item.id ? 'Dados copiados' : 'Copiar dados da nota'}</button>
       <a href={EMISSOR} target="_blank" rel="noreferrer" className="min-h-11 rounded-full border border-outline px-4 py-2.5 text-center font-bold text-action">Abrir o Emissor Nacional</a>
       {open === item.id

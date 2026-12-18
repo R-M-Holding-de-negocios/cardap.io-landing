@@ -22,3 +22,13 @@ it('fala de comissão registrada sem prometer repasse automático', () => {
   expect(html).toContain('cancelamento nos primeiros 7 dias');
   expect(html).not.toContain('validação operacional');
 });
+
+// Regras da contadora (18/12/2026): a comissão é 20% do líquido, e o repasse tem retenções. A tarifa
+// do Asaas varia com a forma de pagamento, então a simulação mostra o teto ("até") em vez de inventar uma taxa.
+it('a simulação mostra o máximo e avisa das tarifas e das retenções', () => {
+  const html = renderToStaticMarkup(<ParceirosPage />);
+  expect(html).toContain('Comissão mensal de até');
+  expect(html).toContain('Em 12 meses, até');
+  expect(html).toContain('INSS e Imposto de Renda');
+  expect(html).toContain('nota fiscal');
+});
