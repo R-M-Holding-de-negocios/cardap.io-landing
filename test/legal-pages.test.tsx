@@ -15,7 +15,7 @@ const pages = [
   { name: 'cookies', route: 'politica-de-cookies', html: renderToStaticMarkup(<CookiesPage />), sections: 6,
     has: ['__Host-cardapio_customer', '__Host-cardapio_google', 'cardapio-online:retomar', 'Hoje não há nenhum.', 'contato@mycardap.io'] },
   { name: 'termos', route: 'termos-de-uso', html: renderToStaticMarkup(<TermsPage />), sections: 22,
-    has: ['CNPJ 70.657.332/0001-29', 'Básico, R$ 59,00 por mês', 'Essencial, R$ 89,00 por mês', 'é proibido vender bebida alcoólica', '12. Limite de responsabilidade', '22. Transferência do contrato', 'Feira de Santana/BA'] },
+    has: ['CNPJ 70.657.332/0001-29', 'Básico, R$ 59,00 por mês', 'Essencial, R$ 89,00 por mês', 'deve conferir um documento de identidade com foto', 'O cardap.io não faz essa verificação', '12. Limite de responsabilidade', '22. Transferência do contrato', 'Feira de Santana/BA'] },
   { name: 'afiliados', route: 'termos-de-afiliados', html: renderToStaticMarkup(<AffiliateTermsPage />), sections: 14,
     has: ['Termos do Programa de Afiliados', '1. Partes e objeto', '8.3.', 'são mantidas, salvo devolução ou contestação', 'não é cobrado, salvo fraude', 'com aviso por e-mail 30 dias antes', 'Feira de Santana/BA'] },
   { name: 'cliente', route: 'termos-do-cliente', html: renderToStaticMarkup(<CustomerTermsPage />), sections: 14,
