@@ -11,7 +11,7 @@ import CustomerTermsPage from '../src/app/termos-do-cliente/page';
 const BANNED = ['PENDENTE', 'PREENCHER', 'A CONFERIR', 'F3-T', 'Minuta redigida', 'minuta', 'proposta', '**', 'landing isolada', 'depende da', 'depende de tarefa', 'Revisão', 'revisão jurídica', 'João', 'Notas da'];
 const pages = [
   { name: 'privacidade', route: 'politica-de-privacidade', html: renderToStaticMarkup(<PrivacyPage />), sections: 13,
-    has: ['CNPJ 70.657.332/0001-29', 'contato@mycardap.io', 'conta de cliente do cardap.io', 'Entrar com Google', 'BrasilAPI', 'exclui a conta em &quot;Minha conta&quot;', '2A. Se você faz um pedido pelo cardápio online', 'Nome, CPF ou CNPJ, e-mail, WhatsApp', 'Chave Pix e nome de quem recebe'] },
+    has: ['CNPJ 70.657.332/0001-29', 'contato@mycardap.io', 'conta de cliente do cardap.io', 'Entrar com Google', 'BrasilAPI', 'exclui a conta em &quot;Minha conta&quot;', '2A. Se você faz um pedido pelo cardápio online', 'Nome, CPF ou CNPJ, e-mail, WhatsApp', 'Chave Pix e nome de quem recebe', 'número do NIT/PIS', 'Escritório de contabilidade', 'dados fiscais do afiliado'] },
   { name: 'cookies', route: 'politica-de-cookies', html: renderToStaticMarkup(<CookiesPage />), sections: 6,
     has: ['__Host-cardapio_customer', '__Host-cardapio_google', 'cardapio-online:retomar', 'Hoje não há nenhum.', 'contato@mycardap.io'] },
   { name: 'termos', route: 'termos-de-uso', html: renderToStaticMarkup(<TermsPage />), sections: 22,
@@ -24,7 +24,7 @@ const pages = [
 
 describe.each(pages)('página legal: $name', ({ name, route, html, sections, has }) => {
   it('traz a versão e o conteúdo da minuta', () => {
-    const versions: Record<string, string> = { cookies: 'Versão 0.4, de 01/12/2026', privacidade: 'Versão 0.13, de 17/12/2026', termos: 'Versão 0.10, de 17/12/2026', afiliados: 'Versão 0.7, de 18/12/2026', cliente: 'Versão 0.5, de 17/12/2026' };
+    const versions: Record<string, string> = { cookies: 'Versão 0.4, de 01/12/2026', privacidade: 'Versão 0.14, de 18/12/2026', termos: 'Versão 0.10, de 17/12/2026', afiliados: 'Versão 0.7, de 18/12/2026', cliente: 'Versão 0.5, de 17/12/2026' };
     expect(html).toContain(versions[name]);
     for (const text of has) expect(html, text).toContain(text);
     expect(html.match(/<h2/g)!.length).toBe(sections);
