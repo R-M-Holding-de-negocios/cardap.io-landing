@@ -35,6 +35,6 @@ describe('promoção por afiliado no painel', () => {
   });
 
   it('o detalhe do afiliado usa o bloco', () => {
-    expect(readFileSync('src/app/admin/(panel)/affiliates/page.tsx', 'utf8')).toContain('<AffiliatePromotion key={detail.id}');
+    expect(readFileSync('src/app/admin/(panel)/affiliates/page.tsx', 'utf8')).toContain('<AffiliatePromotion key={`promotion-${detail.id}`}');
   });
 });
