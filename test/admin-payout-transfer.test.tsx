@@ -91,7 +91,7 @@ describe('envio do repasse por Pix na tela do admin', () => {
 
   it('a página chama a rota de envio e explica que a aprovação ainda é no Asaas', () => {
     const page = readFileSync('src/app/admin/(panel)/payouts/page.tsx', 'utf8');
-    expect(page).toContain("action:'transfer'");
+    expect(page).toContain("open(id,'transfer')");
     expect(page).toContain('aprovar o saque no aplicativo do Asaas');
     // Enquanto a aprovação for manual, nada na tela pode prometer Pix automático.
     expect(page).not.toContain('Pix automático');
