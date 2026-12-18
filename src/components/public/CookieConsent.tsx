@@ -57,13 +57,13 @@ export default function CookieConsent() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-base font-black sm:text-lg">Privacidade e armazenamento</h2>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-muted sm:mt-2 sm:text-sm">Usamos armazenamento local para guardar seu tema e esta escolha. Atualmente esta landing não carrega analytics nem publicidade. Se essas tecnologias forem adicionadas, só poderão ser ativadas após sua autorização. Saiba mais na <Link className="font-semibold underline" href="/politica-de-privacidade">Política de Privacidade</Link> e na <Link className="font-semibold underline" href="/politica-de-cookies">Política de Cookies</Link>.</p>
+          <p className="mt-1.5 text-[13px] leading-relaxed text-muted sm:mt-2 sm:text-sm">Usamos o armazenamento do seu navegador só para lembrar esta escolha. Hoje este site não usa cookies de análise nem de publicidade. Se essas tecnologias forem adicionadas, só poderão ser ativadas após sua autorização. Saiba mais na <Link className="font-semibold underline" href="/politica-de-privacidade">Política de Privacidade</Link> e na <Link className="font-semibold underline" href="/politica-de-cookies">Política de Cookies</Link>.</p>
         </div>
         {consent && <button type="button" onClick={() => setOpen(false)} aria-label="Fechar preferências" className="shrink-0 rounded-lg px-2 py-1 text-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">×</button>}
       </div>
       {customizing && <fieldset className="mt-4 space-y-3 rounded-xl border border-outline p-4">
         <legend className="px-1 font-bold">Escolha por categoria</legend>
-        <p className="text-sm">Necessários: armazenamento do tema e da preferência de privacidade. Sempre ativos.</p>
+        <p className="text-sm">Necessários: armazenamento da sua preferência de privacidade. Sempre ativos.</p>
         <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={choices.analytics} onChange={e => setChoices(current => ({ ...current, analytics: e.target.checked }))} className="h-5 w-5 accent-orange-700" /> Analíticos (nenhum ativo atualmente)</label>
         <label className="flex min-h-11 items-center gap-3 text-sm"><input type="checkbox" checked={choices.advertising} onChange={e => setChoices(current => ({ ...current, advertising: e.target.checked }))} className="h-5 w-5 accent-orange-700" /> Publicidade (nenhum ativo atualmente)</label>
       </fieldset>}
