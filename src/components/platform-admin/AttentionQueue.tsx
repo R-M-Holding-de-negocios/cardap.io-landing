@@ -2,7 +2,7 @@ import { ATTENTION_CODES, ATTENTION_LABELS, type AttentionCode } from '@/lib/pla
 
 export type AttentionItem = { id: string; name: string | null; since: string | null };
 export type AttentionData = {
-  counts: Record<AttentionCode | 'open_tickets' | 'payouts_due' | 'payouts_awaiting_transfer', number>;
+  counts: Record<AttentionCode | 'open_tickets' | 'payouts_due' | 'payouts_awaiting_transfer', number> & { waitlist_open?: number };
   items: Record<AttentionCode, AttentionItem[]>;
 };
 
@@ -16,6 +16,8 @@ export default function AttentionQueue({ data }: { data: AttentionData }) {
   const billing = ATTENTION_CODES.filter(code => data.counts[code] > 0);
   const others = [
     { count: data.counts.open_tickets, label: 'Chamados abertos', href: '/admin/support' },
+    // 17/12/2026: a lista de espera saiu da conta dos chamados e tem o próprio quadro.
+    { count: data.counts.waitlist_open ?? 0, label: 'Contatos da lista de espera', href: '/admin/support?kind=waitlist' },
     { count: data.counts.payouts_due, label: 'Repasses a aprovar', href: '/admin/payouts' },
     { count: data.counts.payouts_awaiting_transfer, label: 'Repasses aprovados aguardando Pix', href: '/admin/payouts' },
   ].filter(item => item.count > 0);
