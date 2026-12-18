@@ -96,3 +96,12 @@ it('as rotas novas passam no site, as ações têm nome e o menu leva às tabela
   for (const action of ['payout_taxes', 'payout_invoice_registered', 'tax_table_created', 'tax_table_confirmed']) expect(auditActionLabel('payout', action)).not.toBe(action);
   expect(JSON.stringify(ADMIN_GROUPS)).toContain('/admin/tax-tables');
 });
+
+it('na ficha do afiliado, nenhum bloco repete a chave do outro', async () => {
+  // Chave repetida fazia o bloco Promoção do afiliado anterior continuar na tela ao abrir outro.
+  const { readFileSync } = await import('node:fs');
+  const page = readFileSync('src/app/admin/(panel)/affiliates/page.tsx', 'utf8');
+  const keys = [...page.matchAll(/<(?:Affiliate\w+|PayoutApproval) key=\{(`[^`]*`|[^}]+)\}/g)].map(match => match[1]);
+  expect(keys.length).toBe(5);
+  expect(new Set(keys).size).toBe(keys.length);
+});
