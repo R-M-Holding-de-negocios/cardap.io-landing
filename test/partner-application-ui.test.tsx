@@ -11,3 +11,10 @@ it('confirms a pending application without pretending the affiliate is active', 
   expect(html).not.toContain('/r/');
   expect(html).not.toContain('Parceiro Oficial Ativo');
 });
+
+it('says where to sign in after approval', () => {
+  const html = renderToStaticMarkup(<PartnerApplicationConfirmation applicationId="partner-application-123" />);
+  expect(html).toContain('href="/partner/login"');
+  expect(html).toContain('mycardap.io/partner/login');
+  expect(html).toContain('e-mail');
+});
