@@ -14,7 +14,7 @@ const flat = (lines: string[]) => lines.map(line => line.replace(/ /g, ' '));
 describe('promoção no portal do afiliado', () => {
   it('teste grátis, desconto nos três planos (o Pro é contratável desde 03/12), prazo e a regra da comissão', () => {
     expect(flat(partnerPromotionLines(promo()))).toEqual([
-      '14 dias grátis para o restaurante. Um teste grátis por CPF/CNPJ.',
+      '14 dias grátis para o restaurante. Um teste grátis por CNPJ.',
       '20% de desconto nas 2 primeiras mensalidades, no Pix e no cartão:',
       'Básico: R$ 47,20, depois R$ 59,00/mês.',
       'Essencial: R$ 71,20, depois R$ 89,00/mês.',
@@ -25,7 +25,7 @@ describe('promoção no portal do afiliado', () => {
   });
   it('só teste grátis, sem prazo', () => {
     expect(flat(partnerPromotionLines(promo({ discountPercent: 0, discountMonths: 0, validUntil: null })))).toEqual([
-      '14 dias grátis para o restaurante. Um teste grátis por CPF/CNPJ.',
+      '14 dias grátis para o restaurante. Um teste grátis por CNPJ.',
       'Durante o teste grátis não há comissão.',
     ]);
   });

@@ -15,7 +15,7 @@ describe('promoção no cadastro', () => {
   it('teste grátis e desconto, com o preço de cada fase e o preço cheio depois', () => {
     const summary = promotionSummary(promo(), 'essential')!;
     expect(summary.title).toBe('Promoção aplicada pelo código');
-    expect(text(summary.lines)).toBe('14 dias grátis. Nada é cobrado agora. Um teste grátis por CPF/CNPJ. R$ 71,20 nas 2 primeiras mensalidades (20% de desconto). Depois, R$ 89,00/mês.');
+    expect(text(summary.lines)).toBe('14 dias grátis. Nada é cobrado agora. Um teste grátis por CNPJ. R$ 71,20 nas 2 primeiras mensalidades (20% de desconto). Depois, R$ 89,00/mês.');
   });
   it('o desconto vale no Pix e no cartão (decisão revista em 27/11/2026), sem aviso de forma de pagamento', () => {
     for (const planId of ['basic', 'essential']) expect(text(promotionSummary(promo(), planId)!.lines)).not.toMatch(/Pix|cartão/i);
@@ -25,7 +25,7 @@ describe('promoção no cadastro', () => {
     expect(lines).toBe('R$ 47,20 na primeira mensalidade (20% de desconto). Depois, R$ 59,00/mês. Promoção válida para cadastros até 31/12/2026.');
   });
   it('só teste grátis; sem promoção não mostra nada', () => {
-    expect(text(promotionSummary(promo({ discountPercent: 0, discountMonths: 0, plans: plans.map(p => ({ ...p, discountedCents: null })) }), 'basic')!.lines)).toBe('14 dias grátis. Nada é cobrado agora. Um teste grátis por CPF/CNPJ.');
+    expect(text(promotionSummary(promo({ discountPercent: 0, discountMonths: 0, plans: plans.map(p => ({ ...p, discountedCents: null })) }), 'basic')!.lines)).toBe('14 dias grátis. Nada é cobrado agora. Um teste grátis por CNPJ.');
     expect(promotionSummary(null, 'basic')).toBeNull();
   });
   it('o formulário consulta a promoção quando o código está completo e mostra o resumo', () => {
