@@ -72,8 +72,8 @@ export function cnpjProblem(value: string): string | null {
   return validCnpj(doc) ? null : 'CNPJ inválido. Confira os caracteres.';
 }
 
-/** CNPJ com a máscara 00.000.000/0000-00; null se não tiver 14 números. */
+/** CNPJ com a máscara 00.000.000/0000-00, com ou sem letras; null se não tiver o formato de CNPJ. */
 export function formatCnpj(value: unknown): string | null {
-  const doc = typeof value === 'string' ? value.replace(/\D/g, '') : '';
-  return doc.length === 14 ? doc.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5') : null;
+  const doc = typeof value === 'string' ? normalizeCpfCnpj(value) : '';
+  return /^[0-9A-Z]{12}\d{2}$/.test(doc) ? doc.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5') : null;
 }
