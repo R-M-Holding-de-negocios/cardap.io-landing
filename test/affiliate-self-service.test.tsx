@@ -39,6 +39,16 @@ describe('restaurantes no portal', () => {
     const open = render(<PartnerRestaurants items={[restaurant({ reviewStatus: 'pending', appealOpen: true })]} onChanged={() => {}} />);
     expect(open).toContain('Pedido de revisão em andamento'); expect(open).not.toContain('>Pedir revisão<');
   });
+  it('situação da assinatura em português', () => {
+    const html = render(<PartnerRestaurants items={[restaurant({ status: 'trialing' }), restaurant({ id: 'r2', status: 'active' })]} onChanged={() => {}} />);
+    expect(html).toContain('Em teste grátis'); expect(html).toContain('>Ativa<'); expect(html).not.toContain('trialing');
+  });
+  it('depois de aprovada, o pedido aberto não aparece mais como em andamento', () => {
+    expect(render(<PartnerRestaurants items={[restaurant({ appealOpen: true })]} onChanged={() => {}} />)).not.toContain('em andamento');
+  });
+  it('o botão de revisão fica em linha própria, sem colar na situação', () => {
+    expect(render(<PartnerRestaurants items={[restaurant({ reviewStatus: 'pending' })]} onChanged={() => {}} />)).toMatch(/class="block [^"]*">Pedir revisão</);
+  });
 });
 
 describe('chave Pix', () => {

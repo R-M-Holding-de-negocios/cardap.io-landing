@@ -5,6 +5,7 @@ import RestaurantUsage from '@/components/platform-admin/RestaurantUsage';
 import RestaurantBilling, { type BillingContract, type BillingEvent, type PlanChange } from '@/components/platform-admin/RestaurantBilling';
 import { OwnerContact, type RestaurantRow } from '@/components/platform-admin/RestaurantTable';
 import { ATTENTION_CODES, ATTENTION_LABELS } from '@/lib/platform-admin-attention';
+import { PLAN_LABELS, SUBSCRIPTION_LABELS, labelOf } from '@/lib/platform-admin-restaurants';
 import RestaurantPromotion from './RestaurantPromotion';
 import RestaurantAccessReset from './RestaurantAccessReset';
 import RestaurantErasure from './RestaurantErasure';
@@ -71,8 +72,8 @@ export default function RestaurantDetail({ id }: { id: string }) {
     </div>
     {error && <p role="alert" className="text-red-700">{error}</p>}
     {restaurant && <dl className="grid gap-4 rounded-2xl border border-outline bg-white p-5 text-sm sm:grid-cols-2 xl:grid-cols-4">
-      <div><dt className="font-bold text-muted">Assinatura</dt><dd>{restaurant.subscriptionStatus || '—'}</dd></div>
-      <div><dt className="font-bold text-muted">Plano</dt><dd>{restaurant.subscriptionPlan || '—'}</dd></div>
+      <div><dt className="font-bold text-muted">Assinatura</dt><dd>{labelOf(SUBSCRIPTION_LABELS, restaurant.subscriptionStatus)}</dd></div>
+      <div><dt className="font-bold text-muted">Plano</dt><dd>{labelOf(PLAN_LABELS, restaurant.subscriptionPlan)}</dd></div>
       <div><dt className="font-bold text-muted">Acesso</dt><dd>{restaurant.accessStatus === 'suspended' ? 'Suspenso' : 'Ativo'}</dd></div>
       <div><dt className="font-bold text-muted">Indicação</dt><dd>{restaurant.affiliate || '—'}</dd></div>
       <div className="sm:col-span-2"><dt className="font-bold text-muted">Responsável</dt><dd><OwnerContact item={{ ownerName: restaurant.ownerName, ownerEmail: restaurant.ownerEmail, ownerPhone: restaurant.ownerPhone }} /></dd></div>

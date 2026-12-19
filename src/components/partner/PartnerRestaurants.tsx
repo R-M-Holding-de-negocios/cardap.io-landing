@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { REFERRAL_STATUS_LABELS, dateText, labelOf } from '@/lib/platform-admin-lists';
+import { SUBSCRIPTION_LABELS } from '@/lib/platform-admin-restaurants';
 
 export type PartnerRestaurant = { id: string; name: string; status: string; referredAt: string; earningsCents: number; reviewStatus: string; reviewNote: string | null; appealOpen: boolean };
 const money = (cents: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
@@ -35,10 +36,10 @@ export default function PartnerRestaurants({ items, onChanged }: { items: Partne
     {items.length === 0 ? <p className="text-sm text-muted">Nenhum restaurante indicado ainda.</p> : <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-left text-sm">
       <thead><tr>{['Restaurante', 'Cadastro', 'Situação', 'Sua indicação', 'Comissões'].map(title => <th key={title} className="p-2">{title}</th>)}</tr></thead>
       <tbody>{items.map(item => <tr key={item.id} className="align-top">
-        <td className="p-2">{item.name}</td><td className="p-2">{dateText(item.referredAt)}</td><td className="p-2">{item.status}</td>
+        <td className="p-2">{item.name}</td><td className="p-2">{dateText(item.referredAt)}</td><td className="p-2">{labelOf(SUBSCRIPTION_LABELS, item.status)}</td>
         <td className="p-2">{labelOf(REFERRAL_STATUS_LABELS, item.reviewStatus)}
           {item.reviewNote && <span className="block text-xs text-muted">{item.reviewNote}</span>}
-          {item.appealOpen ? <span className="block text-xs font-bold">Pedido de revisão em andamento</span> : item.reviewStatus !== 'approved' && <button type="button" onClick={() => { setProtocol(''); setAsking(item); }} className="min-h-11 font-bold text-action underline">Pedir revisão</button>}
+          {item.reviewStatus !== 'approved' && (item.appealOpen ? <span className="block text-xs font-bold">Pedido de revisão em andamento</span> : <button type="button" onClick={() => { setProtocol(''); setAsking(item); }} className="block min-h-11 font-bold text-action underline">Pedir revisão</button>)}
         </td>
         <td className="p-2">{money(item.earningsCents)}</td>
       </tr>)}</tbody>
