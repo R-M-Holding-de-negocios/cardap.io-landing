@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import CookiePreferencesButton from '@/components/public/CookiePreferencesButton';
+import { AFFILIATES_OPEN } from '@/lib/affiliate-program';
 import { PRELAUNCH, WAITLIST_ANCHOR } from '@/lib/prelaunch';
 import { productUrl, signupUrl } from '@/lib/product-url';
 import '@/app/landing.css';
@@ -27,19 +28,19 @@ export default function LandingFooter({ home = false }: { home?: boolean }) {
           {PRELAUNCH ? <nav aria-label="Lista de espera">
             <p className="lp-footer-title">Lançamento</p>
             <Link href={WAITLIST_ANCHOR}>Lista de espera</Link>
-            <Link href="/parceiros">Programa de parceiros</Link>
-            <Link href="/partner/login">Portal do parceiro</Link>
+            {AFFILIATES_OPEN && <><Link href="/parceiros">Programa de parceiros</Link>
+            <Link href="/partner/login">Portal do parceiro</Link></>}
           </nav> : <><nav aria-label="Acesso">
             <p className="lp-footer-title">Acesso</p>
             <Link href={productUrl('/login')}>Entrar no sistema</Link>
             <Link href={signupUrl()}>Criar conta</Link>
             <Link href={productUrl('/atendimento')}>Suporte</Link>
           </nav>
-          <nav aria-label="Parceiros">
+          {AFFILIATES_OPEN && <nav aria-label="Parceiros">
             <p className="lp-footer-title">Parceiros</p>
             <Link href="/parceiros">Programa de parceiros</Link>
             <Link href="/partner/login">Portal do parceiro</Link>
-          </nav></>}
+          </nav>}</>}
         </div>
         <div className="lp-footer-bottom">
           <p>© {new Date().getFullYear()} cardap.io</p>

@@ -20,7 +20,7 @@ describe('caixa de aceite dos termos', () => {
     const form = readFileSync('src/app/cadastro/RegistrationForm.tsx', 'utf8');
     expect(form).toContain('<TermsAcceptance');
     expect(form).toContain("acceptTerms:form.get('acceptTerms')==='on'");
-    const partners = readFileSync('src/app/parceiros/page.tsx', 'utf8');
+    const partners = readFileSync('src/components/public/PartnerProgram.tsx', 'utf8');
     expect(partners).toContain('<TermsAcceptance');
     expect(partners).toContain('acceptTerms: formTerms');
   });

@@ -2,7 +2,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
-import ParceirosPage from '@/app/parceiros/page';
+import ParceirosPage from '@/components/public/PartnerProgram';
 
 vi.mock('@/components/public/Navbar', () => ({ default: () => null }));
 vi.mock('@/components/public/Footer', () => ({ default: () => null }));

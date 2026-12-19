@@ -3,6 +3,7 @@
 // os textos legais, a própria lista e o programa de parceiros. Cadastro e admin continuam no endereço de
 // homologação. No lançamento: PRELAUNCH = false e conferir /cadastro em mycardap.io.
 import { affiliatePathAllowed } from '@/lib/affiliate-paths';
+import { AFFILIATES_OPEN } from '@/lib/affiliate-program';
 
 export const PRELAUNCH: boolean = true;
 export const WAITLIST_ANCHOR = '/#lista';
@@ -32,5 +33,7 @@ export function prelaunchGate(host: string | null, path: string): null | { statu
 export function referralDestination(host: string | null, code: string): string {
   const name = (host || '').toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
   const ref = encodeURIComponent(code);
-  return PRELAUNCH && PUBLIC_HOSTS.includes(name) ? `/?ref=${ref}${WAITLIST_ANCHOR.slice(1)}` : `/cadastro?ref=${ref}`;
+  const list = PRELAUNCH && PUBLIC_HOSTS.includes(name);
+  if (!AFFILIATES_OPEN) return list ? WAITLIST_ANCHOR : '/cadastro';
+  return list ? `/?ref=${ref}${WAITLIST_ANCHOR.slice(1)}` : `/cadastro?ref=${ref}`;
 }

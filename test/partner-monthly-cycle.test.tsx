@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
 
 describe('fechamento mensal da comissão do afiliado', () => {
   it('a página /parceiros explica o ciclo mensal e não fala mais em conferência de 7 dias', () => {
-    const page = read('src/app/parceiros/page.tsx');
+    const page = read('src/components/public/PartnerProgram.tsx');
     expect(page).toContain('dia 10');
     expect(page).not.toContain('7 dias de conferência');
     expect(page).not.toContain('após 7 dias de conferência');

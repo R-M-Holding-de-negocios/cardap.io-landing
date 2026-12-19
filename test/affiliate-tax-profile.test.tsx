@@ -26,6 +26,8 @@ describe('cadastro fiscal do afiliado', () => {
     const cpf = portal(pf), cnpj = portal(pj);
     for (const text of ['Nome completo', 'NIT/PIS', '529.982.247-25', 'value="12056412545"']) expect(cpf).toContain(text);
     expect(cpf).not.toContain('Regime tributário');
+    expect(cpf).toContain('NIT/PIS (opcional)'); // LANC-T6
+    expect(cpf.match(/<input[^>]*value="12056412545"[^>]*>/)?.[0]).not.toContain('required');
     for (const text of ['Razão social', 'Regime tributário', 'MEI', 'Simples Nacional']) expect(cnpj).toContain(text);
     expect(cnpj).not.toContain('NIT/PIS');
   });

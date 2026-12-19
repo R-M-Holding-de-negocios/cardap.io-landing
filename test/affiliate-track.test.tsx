@@ -9,6 +9,8 @@ import PartnerTrafficSummary from '@/components/partner/PartnerTrafficSummary';
 const redirecionado = vi.fn((_destino: string) => { throw new Error('NEXT_REDIRECT'); });
 const naoAchou = vi.fn(() => { throw new Error('NEXT_NOT_FOUND'); });
 vi.mock('next/navigation', () => ({ redirect: (destino: string) => redirecionado(destino), notFound: () => naoAchou() }));
+// Aqui o programa está aberto; fechado (LANC-T6), ver affiliate-program.test.tsx.
+vi.mock('@/lib/affiliate-program', () => ({ AFFILIATES_OPEN: true }));
 let host = 'hml.mycardap.io';
 vi.mock('next/headers', () => ({ headers: async () => new Headers({ 'cf-connecting-ip': '203.0.113.9', host }) }));
 

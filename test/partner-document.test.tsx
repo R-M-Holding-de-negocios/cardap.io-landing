@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 describe('candidatura de afiliado com CPF ou CNPJ', () => {
-  const page = readFileSync('src/app/parceiros/page.tsx', 'utf8');
+  const page = readFileSync('src/components/public/PartnerProgram.tsx', 'utf8');
   it('tem o campo obrigatório e manda o documento', () => {
     expect(page).toContain('CPF ou CNPJ');
     expect(page).toContain('name="document"');
