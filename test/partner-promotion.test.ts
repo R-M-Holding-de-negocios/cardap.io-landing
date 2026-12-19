@@ -23,6 +23,9 @@ describe('promoção no portal do afiliado', () => {
       'Durante o teste grátis não há comissão. Nas mensalidades com desconto, a comissão é calculada sobre o valor com desconto.',
     ]);
   });
+  it('um dia fica no singular', () => {
+    expect(partnerPromotionLines(promo({ trialDays: 1 }))[0]).toBe('1 dia grátis para o restaurante. Um teste grátis por CNPJ.');
+  });
   it('só teste grátis, sem prazo', () => {
     expect(flat(partnerPromotionLines(promo({ discountPercent: 0, discountMonths: 0, validUntil: null })))).toEqual([
       '14 dias grátis para o restaurante. Um teste grátis por CNPJ.',

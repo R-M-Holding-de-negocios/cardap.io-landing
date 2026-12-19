@@ -15,7 +15,7 @@ export function cancellationLines(cancellation: BillingCancellation): string[] {
   return [
     `Cancelada pelo dono em ${dateTime(cancellation.requestedAt)}.`,
     cancellation.accessEndedAt ? `Acesso encerrado em ${dateTime(cancellation.accessEndedAt)}.` : `Acesso até ${dateTime(cancellation.accessUntil)}.`,
-    cancellation.refundCents === null ? 'Sem devolução (fora dos 7 dias ou não era a primeira contratação).' : `Devolução de ${money(cancellation.refundCents)}: ${REFUND_STATUS[cancellation.refundStatus ?? ''] ?? 'situação desconhecida'}.`,
+    cancellation.refundCents === null ? 'Sem devolução: nada tinha sido pago, o dono só quis cancelar ou já tinham passado os 7 dias.' : `Devolução de ${money(cancellation.refundCents)}: ${REFUND_STATUS[cancellation.refundStatus ?? ''] ?? 'situação desconhecida'}.`,
     ...(cancellation.subscriptionRemoved ? [] : ['A assinatura ainda não foi removida no Asaas; o sistema tenta de novo a cada minuto.']),
   ];
 }

@@ -14,7 +14,7 @@ const base = { requestedAt: '2026-12-02T12:00:00.000Z', accessUntil: '2026-12-08
 describe('cancelamento na ficha do restaurante', () => {
   it('com devolução feita, sem devolução e com devolução parada', () => {
     expect(cancellationLines({ ...base, refundCents: 5900, refundStatus: 'done' })[2]).toMatch(/^Devolução de R\$\s59,00: feita\.$/);
-    expect(cancellationLines({ ...base, refundCents: null, refundStatus: null })[2]).toBe('Sem devolução (fora dos 7 dias ou não era a primeira contratação).');
+    expect(cancellationLines({ ...base, refundCents: null, refundStatus: null })[2]).toBe('Sem devolução: nada tinha sido pago, o dono só quis cancelar ou já tinham passado os 7 dias.');
     const stuck = renderToStaticMarkup(<RestaurantBilling events={[]} contracts={[contract({ ...base, refundCents: 5900, refundStatus: 'failed', refundLastError: 'asaas_http_400:invalid_action', subscriptionRemoved: 0 })]} />);
     for (const text of ['Cancelada pelo dono em', 'Acesso até', 'não saiu; o sistema tenta de novo a cada 30 minutos', 'asaas_http_400:invalid_action', 'A assinatura ainda não foi removida no Asaas']) expect(stuck).toContain(text);
     expect(stuck).toContain('border-red-300');

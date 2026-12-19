@@ -14,6 +14,7 @@ describe('etapa da promoção no detalhe', () => {
     expect(lines({ stage: 'discount', discountPaid: 1 })[1]).toBe('Mensalidades com desconto: 1 de 2 pagas.');
     expect(lines({ stage: 'full_price', discountPaid: 2, fullPriceRestoredAt: '2027-01-27T12:00:00.000Z' })[1]).toBe('Desconto encerrado. Assinatura no preço cheio desde 27/01/2027.');
     expect(lines({ trialDays: 14, discountPercent: 0, discountMonths: 0, stage: 'no_discount' })).toEqual(['14 dias grátis.', 'Sem desconto nas mensalidades.']);
+    expect(lines({ trialDays: 1, discountPercent: 0, discountMonths: 0, stage: 'no_discount' })[0]).toBe('1 dia grátis.');
     expect(lines({ trialDays: 0, discountMonths: 1, stage: 'discount', discountPaid: 1 })[0]).toBe('20% de desconto em 1 mensalidade.');
   });
   it('mostra o bloco só quando há promoção', () => {

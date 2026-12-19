@@ -17,6 +17,9 @@ describe('promoção no cadastro', () => {
     expect(summary.title).toBe('Promoção aplicada pelo código');
     expect(text(summary.lines)).toBe('14 dias grátis. Nada é cobrado agora. Um teste grátis por CNPJ. R$ 71,20 nas 2 primeiras mensalidades (20% de desconto). Depois, R$ 89,00/mês.');
   });
+  it('um dia fica no singular', () => {
+    expect(promotionSummary(promo({ trialDays: 1 }), 'basic')!.lines[0]).toBe('1 dia grátis. Nada é cobrado agora.');
+  });
   it('o desconto vale no Pix e no cartão (decisão revista em 27/11/2026), sem aviso de forma de pagamento', () => {
     for (const planId of ['basic', 'essential']) expect(text(promotionSummary(promo(), planId)!.lines)).not.toMatch(/Pix|cartão/i);
   });

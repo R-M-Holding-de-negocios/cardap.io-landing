@@ -13,7 +13,7 @@ export function promotionSummary(promotion: SignupPromotion | null, planId: stri
   if (!promotion) return null;
   const plan = promotion.plans.find(item => item.planId === planId);
   const lines: string[] = [];
-  if (promotion.trialDays > 0) lines.push(`${promotion.trialDays} dias grátis. Nada é cobrado agora.`, 'Um teste grátis por CNPJ.');
+  if (promotion.trialDays > 0) lines.push(`${promotion.trialDays} ${promotion.trialDays === 1 ? 'dia' : 'dias'} grátis. Nada é cobrado agora.`, 'Um teste grátis por CNPJ.');
   if (plan && promotion.discountPercent > 0 && promotion.discountMonths > 0 && plan.discountedCents !== null) {
     // Vale nas duas formas de pagamento (decisão revista em 27/11/2026, depois do teste no sandbox).
     lines.push(`${money(plan.discountedCents)} ${months(promotion.discountMonths)} (${promotion.discountPercent}% de desconto).`, `Depois, ${money(plan.fullCents)}/mês.`);
@@ -27,7 +27,7 @@ export function promotionSummary(promotion: SignupPromotion | null, planId: stri
 const PARTNER_PLANS: Record<string, string> = { basic: 'Básico', essential: 'Essencial', pro: 'Pro' };
 export function partnerPromotionLines(promotion: SignupPromotion): string[] {
   const lines: string[] = [];
-  if (promotion.trialDays > 0) lines.push(`${promotion.trialDays} dias grátis para o restaurante. Um teste grátis por CNPJ.`);
+  if (promotion.trialDays > 0) lines.push(`${promotion.trialDays} ${promotion.trialDays === 1 ? 'dia' : 'dias'} grátis para o restaurante. Um teste grátis por CNPJ.`);
   const discounted = promotion.discountPercent > 0 && promotion.discountMonths > 0
     ? promotion.plans.filter(plan => PARTNER_PLANS[plan.planId] && plan.discountedCents !== null) : [];
   if (discounted.length) {

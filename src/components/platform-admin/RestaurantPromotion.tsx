@@ -13,7 +13,7 @@ const day = (iso: string | null) => {
 
 export function promotionStageLines(p: RestaurantPromotionData): string[] {
   const discount = p.discountPercent > 0 && p.discountMonths > 0 ? `${p.discountPercent}% de desconto em ${p.discountMonths} ${p.discountMonths === 1 ? 'mensalidade' : 'mensalidades'}` : '';
-  const trial = p.trialDays > 0 ? `${p.trialDays} dias grátis` : '';
+  const trial = p.trialDays > 0 ? `${p.trialDays} ${p.trialDays === 1 ? 'dia' : 'dias'} grátis` : '';
   const offer = `${[trial, discount].filter(Boolean).join(' e ')}.`;
   const stage = {
     trial: `Em teste grátis até ${day(p.trialEndsAt)}.`,
