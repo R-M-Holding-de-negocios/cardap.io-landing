@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import ReportForm, { REPORT_KINDS, ReportDone, reportProblem } from '@/app/denunciar/ReportForm';
 import LandingFooter from '@/components/landing/LandingFooter';
-import { prelaunchGate } from '@/lib/prelaunch';
+import { PRELAUNCH, prelaunchGate } from '@/lib/prelaunch';
 
 it('pede motivo e relato; e-mail é opcional, mas precisa ser válido', () => {
   expect(reportProblem('', 'Texto longo o bastante', '')).toBe('Escolha o motivo da denúncia.');
@@ -17,9 +17,10 @@ it('mostra todos os motivos, o telefone de emergência e o protocolo', () => {
   expect(html).toContain('ligue 190');
   expect(renderToStaticMarkup(<ReportDone protocol="TKT-1" />)).toContain('TKT-1');
 });
-it('fica aberta no pré-lançamento e no rodapé', () => {
-  expect(prelaunchGate('mycardap.io', '/denunciar')).toBeNull();
-  expect(prelaunchGate('mycardap.io', '/api/public/report')).toBeNull();
+it('no endereço público fica fechada, sem link, até o lançamento', () => {
+  expect(prelaunchGate('mycardap.io', '/denunciar')).toMatchObject({ status: 307 });
+  expect(prelaunchGate('mycardap.io', '/api/public/report')).toEqual({ status: 404 });
+  expect(prelaunchGate('hml.mycardap.io', '/denunciar')).toBeNull();
   expect(prelaunchGate('mycardap.io', '/api/public/invite')).toEqual({ status: 404 });
-  expect(renderToStaticMarkup(<LandingFooter />)).toContain('href="/denunciar"');
+  expect(renderToStaticMarkup(<LandingFooter />).includes('href="/denunciar"')).toBe(!PRELAUNCH);
 });
