@@ -4,6 +4,7 @@
 // Enquanto não houver certificado digital, a nota é emitida no Emissor Nacional da NFS-e
 // (grátis, com conta gov.br). Esta tela entrega o texto pronto para copiar e guarda o número.
 import { useState } from 'react';
+import FiscalPanel, { XmlImport, type InvoiceFiscalItem } from './InvoiceFiscal';
 
 export type InvoiceAddress = { cep?: string; street?: string; number?: string; complement?: string; district?: string; city?: string; state?: string };
 export type InvoiceRow = {
@@ -11,7 +12,7 @@ export type InvoiceRow = {
   number: string | null; accessKey: string | null; pdfUrl: string | null; issuedAt: string | null; failReason: string | null; cancelDueAt: string | null;
   establishmentId: string; restaurantName: string; legalName: string; cpfCnpj: string; email: string; planName: string;
   address: InvoiceAddress | null; description: string;
-};
+} & Pick<InvoiceFiscalItem, 'fiscalStatus' | 'hasXml' | 'events'>;
 /** Dados de preenchimento da nota (regras da contadora, 18/12/2026). O NBS só aparece quando confirmado. */
 export type InvoiceFiscal = { serviceItem: string; nationalCode: string; nbs: string | null; issRetained: boolean };
 
@@ -54,7 +55,7 @@ export function cancelNote(due: string, now = new Date()) {
 const STATUS: Record<string, string> = { pending: 'A emitir', requesting: 'Emitindo', issued: 'Emitida', failed: 'Falhou', canceled: 'Cancelada' };
 const th = 'p-3 text-xs font-black uppercase tracking-wide', td = 'p-3 align-top';
 
-export default function InvoiceTable({ items, fiscal, onIssued, onCanceled }: { items: InvoiceRow[]; fiscal: InvoiceFiscal; onIssued: (id: string, data: { number: string; accessKey: string; link: string }) => void; onCanceled: (id: string, protocol: string) => void }) {
+export default function InvoiceTable({ items, fiscal, onIssued, onCanceled, onChanged = () => {} }: { items: InvoiceRow[]; fiscal: InvoiceFiscal; onIssued: (id: string, data: { number: string; accessKey: string; link: string }) => void; onCanceled: (id: string, protocol: string) => void; onChanged?: () => void }) {
   const [open, setOpen] = useState('');
   const [number, setNumber] = useState(''), [accessKey, setAccessKey] = useState(''), [link, setLink] = useState('');
   const [copied, setCopied] = useState(''), [protocol, setProtocol] = useState('');
@@ -74,14 +75,16 @@ export default function InvoiceTable({ items, fiscal, onIssued, onCanceled }: { 
       {item.pdfUrl && <a className="block text-xs font-bold text-action underline" href={item.pdfUrl} target="_blank" rel="noreferrer">{item.pdfUrl}</a>}
       {item.failReason && <span className="mt-1 block text-xs text-muted">{item.failReason}</span>}
       {item.status === 'issued' && item.cancelDueAt && <strong className={`mt-1 block text-xs ${cancelNote(item.cancelDueAt).late ? 'text-red-700' : 'text-action'}`}>Pagamento estornado. {cancelNote(item.cancelDueAt).text}</strong>}
+      <FiscalPanel item={item} onSaved={onChanged} />
     </td>
     <td className={td}>{item.status === 'issued' && item.cancelDueAt ? <form className="flex flex-col gap-2" onSubmit={event => { event.preventDefault(); onCanceled(item.id, protocol); setProtocol(''); }}>
       <a href={EMISSOR} target="_blank" rel="noreferrer" className="min-h-11 rounded-full border border-outline px-4 py-2.5 text-center font-bold text-action">Abrir o Emissor Nacional</a>
       <label className="text-xs font-bold">Protocolo do cancelamento<input value={protocol} onChange={e => setProtocol(e.target.value)} required maxLength={120} className="mt-1 min-h-11 w-full rounded-xl border border-outline px-3" /></label>
       <button type="submit" className="min-h-11 rounded-full bg-action px-4 font-bold text-white">Registrar cancelamento</button>
-    </form> : item.status === 'issued' ? '—' : <div className="flex flex-col gap-2">
+    </form> : item.status === 'issued' ? (item.hasXml ? <span className="text-xs text-muted">XML guardado</span> : <XmlImport id={item.id} onSaved={onChanged} />) : item.status === 'canceled' ? '—' : <div className="flex flex-col gap-2">
       <button type="button" onClick={() => void copy(item)} className="min-h-11 rounded-full border border-outline px-4 font-bold text-action">{copied === item.id ? 'Dados copiados' : 'Copiar dados da nota'}</button>
       <a href={EMISSOR} target="_blank" rel="noreferrer" className="min-h-11 rounded-full border border-outline px-4 py-2.5 text-center font-bold text-action">Abrir o Emissor Nacional</a>
+      <XmlImport id={item.id} onSaved={onChanged} />
       {open === item.id
         ? <form className="flex flex-col gap-2" onSubmit={event => { event.preventDefault(); onIssued(item.id, { number, accessKey, link }); setOpen(''); setNumber(''); setAccessKey(''); setLink(''); }}>
             <label className="text-xs font-bold">Número da nota<input value={number} onChange={e => setNumber(e.target.value)} required maxLength={60} className="mt-1 min-h-11 w-full rounded-xl border border-outline px-3" /></label>

@@ -3,6 +3,7 @@ export function platformAdminPathAllowed(method:string,path:string[]){
  const key=path.join('/');
  if(method==='GET')return ['session','overview','attention','asaas-events','health','metrics','restaurants','affiliates','payouts','support','audit','customers','invoices','tax-tables'].includes(key)
   || path.length===2&&['restaurants','affiliates','support','payouts'].includes(path[0])
+  || path.length===2&&path[0]==='exports'&&['subscriptions','affiliates'].includes(path[1])
   || path.length===3&&path[0]==='affiliates'&&['pix-key','commissions','payouts'].includes(path[2])
   || path.length===3&&path[0]==='payouts'&&path[2]==='rpa'
   || path.length===3&&path[0]==='restaurants'&&['billing','billing-events','plan-changes','users','erasure'].includes(path[2]);
@@ -13,7 +14,7 @@ export function platformAdminPathAllowed(method:string,path:string[]){
   || path.length===3&&path[0]==='customers'&&['suspend','reactivate','suspension-email'].includes(path[2])
   || path.length===3&&path[0]==='payouts'&&['paid','cancel','transfer','transfer-check','invoice'].includes(path[2])
   || path.length===3&&path[0]==='support'&&['assign','note','close','reopen','invite'].includes(path[2])
-  || path.length===3&&path[0]==='invoices'&&['issued','canceled'].includes(path[2])
+  || path.length===3&&path[0]==='invoices'&&['issued','canceled','xml','fiscal'].includes(path[2])
   || path.length===3&&path[0]==='referrals'&&['approve','reject'].includes(path[2])
   || path.length===5&&path[0]==='restaurants'&&path[2]==='users'&&path[4]==='access-reset';
  return false;

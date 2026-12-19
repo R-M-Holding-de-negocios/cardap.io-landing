@@ -2,6 +2,7 @@
 // N-T1: notas da mensalidade. Spec no repositório do SaaS:
 // docs/superpowers/specs/2026-12-03-nota-mensalidade-design.md.
 import { useCallback, useEffect, useState } from 'react';
+import MonthlyExports from '@/components/platform-admin/MonthlyExports';
 import InvoiceTable, { money, type InvoiceFiscal, type InvoiceRow } from '@/components/platform-admin/InvoiceTable';
 
 export default function AdminInvoices() {
@@ -45,7 +46,7 @@ export default function AdminInvoices() {
     } catch (problem) { setError(problem instanceof Error ? problem.message : 'Não foi possível registrar o cancelamento.'); } finally { setBusy(false); }
   }
 
-  const pendentes = items.filter(item => item.status !== 'issued'), aCancelar = items.filter(item => item.status === 'issued' && item.cancelDueAt);
+  const pendentes = items.filter(item => !['issued', 'canceled'].includes(item.status)), aCancelar = items.filter(item => item.status === 'issued' && item.cancelDueAt && !item.fiscalStatus);
   return <div className="space-y-5">
     <div>
       <h1 className="text-2xl font-black">Notas da mensalidade</h1>
@@ -56,8 +57,9 @@ export default function AdminInvoices() {
     {error && <p className="rounded-2xl border border-action bg-peach p-4 text-sm font-bold text-action">{error}</p>}
     {loading ? <p className="text-muted">Carregando…</p> : <>
       <p className="text-sm text-muted">{pendentes.length === 0 ? 'Nenhuma nota esperando.' : `${pendentes.length} nota(s) esperando emissão.`}{busy && ' Salvando…'}</p>
-      {fiscal && <InvoiceTable items={items} fiscal={fiscal} onIssued={(id, data) => void registrar(id, data)} onCanceled={(id, protocol) => void cancelar(id, protocol)} />}
+      {fiscal && <InvoiceTable items={items} fiscal={fiscal} onIssued={(id, data) => void registrar(id, data)} onCanceled={(id, protocol) => void cancelar(id, protocol)} onChanged={() => void load()} />}
     </>}
+    <MonthlyExports />
     <p className="text-xs text-muted">Valor total emitido e guardado aqui é só registro: a nota de verdade é a do Emissor Nacional.</p>
   </div>;
 }
