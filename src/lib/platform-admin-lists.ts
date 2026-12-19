@@ -34,7 +34,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
   service_invoice_xml: 'Importou o XML da nota', service_invoice_fiscal: 'Mudou a situação fiscal da nota', export_downloaded: 'Baixou a planilha do mês',
   support_assign: 'Assumiu o chamado', support_note: 'Nota no chamado', support_close: 'Encerrou o chamado', support_reopen: 'Reabriu o chamado',
   'customer.suspend': 'Suspendeu a conta do cliente', 'customer.reactivate': 'Reativou a conta do cliente',
-  user_password_reset_issued: 'Gerou link de nova senha', user_password_reset_used: 'Usou o link de nova senha', platform_admin_recovery: 'Recuperação de acesso do administrador',
+  user_password_reset_issued: 'Gerou link de nova senha', user_password_reset_used: 'Usou o link de nova senha', platform_admin_recovery: 'Recuperação de acesso do administrador', platform_admin_added: 'Cadastrou um administrador',
 };
 // Ações gravadas só com a nova situação; o sentido depende do tipo do registro.
 const STATUS_ACTIONS: Record<string, Record<string, string>> = {

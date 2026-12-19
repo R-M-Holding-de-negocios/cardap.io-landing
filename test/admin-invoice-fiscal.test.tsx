@@ -31,6 +31,7 @@ describe('notas: parte fiscal', () => {
     for (const path of [['exports', 'subscriptions'], ['exports', 'affiliates']]) { expect(platformAdminPathAllowed('GET', path)).toBe(true); expect(platformAdminPathAllowed('POST', path)).toBe(false); }
     expect(platformAdminPathAllowed('GET', ['exports', 'users'])).toBe(false);
     expect(auditActionLabel('service_invoice', 'service_invoice_xml')).toBe('Importou o XML da nota');
+    expect(auditActionLabel('platform_admin', 'platform_admin_added')).toBe('Cadastrou um administrador');
     expect(auditActionLabel('export', 'export_downloaded')).toBe('Baixou a planilha do mês');
   });
 });
