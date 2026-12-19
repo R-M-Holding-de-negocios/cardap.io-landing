@@ -25,7 +25,7 @@ export function ReportDone({ protocol }: { protocol: string }) {
   </>;
 }
 
-export default function ReportForm() {
+export default function ReportForm({ restaurant }: { restaurant?: string }) {
   const [sending, setSending] = useState(false), [protocol, setProtocol] = useState(''), [error, setError] = useState('');
   const doneRef = useRef<HTMLDivElement>(null);
   useEffect(() => { if (protocol) doneRef.current?.focus(); }, [protocol]);
@@ -51,7 +51,7 @@ export default function ReportForm() {
   return <form onSubmit={submit} className="lp-form" noValidate>
     <label>Motivo<select name="category" defaultValue="" required><option value="">Escolha</option>{REPORT_KINDS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label>
     <label>O que aconteceu<textarea name="message" rows={6} maxLength={4000} required /></label>
-    <label><span>Restaurante <small>(opcional)</small></span><input name="restaurant" maxLength={120} /></label>
+    <label><span>Restaurante <small>(opcional)</small></span><input name="restaurant" maxLength={120} defaultValue={restaurant} /></label>
     <label><span>Endereço da página <small>(opcional)</small></span><input name="link" maxLength={500} /></label>
     <label><span>Seu e-mail, se quiser resposta <small>(opcional)</small></span><input name="email" type="email" maxLength={254} autoComplete="email" /></label>
     {error && <p role="alert" className="lp-form-error">{error}</p>}
