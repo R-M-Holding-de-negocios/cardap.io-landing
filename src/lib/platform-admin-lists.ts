@@ -25,6 +25,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
   affiliate_ended: 'Encerrou a participação do afiliado',
   affiliate_promotion_set: 'Mudou a promoção do afiliado', affiliate_password_reset_issued: 'Gerou link de nova senha', affiliate_password_reset_used: 'Afiliado usou o link de nova senha',
   affiliate_tax_profile_saved: 'Afiliado mudou o cadastro fiscal', affiliate_tax_profile_confirmed: 'Confirmou o cadastro fiscal do afiliado',
+  affiliate_pix_key_changed: 'Afiliado trocou a chave Pix', affiliate_pix_key_confirmed: 'Confirmou o titular da chave Pix nova',
   pix_key_viewed: 'Viu a chave Pix', payout_approved: 'Aprovou repasse', payout_paid: 'Registrou Pix pago', payout_canceled: 'Cancelou repasse',
   payout_taxes: 'Calculou os descontos do repasse', payout_invoice_registered: 'Registrou a nota do afiliado', tax_table_created: 'Cadastrou tabela de imposto', tax_table_confirmed: 'Confirmou tabela de imposto',
   'restaurant.affiliate_set': 'Definiu o afiliado do restaurante', 'waitlist.invite_created': 'Gerou convite da lista de espera',
