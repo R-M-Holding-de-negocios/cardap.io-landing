@@ -1,10 +1,10 @@
 // LANC-T1: denúncia sem conta em /denunciar.
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import ReportForm, { REPORT_KINDS, ReportDone, reportProblem } from '@/app/denunciar/ReportForm';
 import ReportPage from '@/app/denunciar/page';
 import LandingFooter from '@/components/landing/LandingFooter';
-import { PRELAUNCH, prelaunchGate } from '@/lib/prelaunch';
+import { prelaunchGate } from '@/lib/prelaunch';
 
 it('pede motivo e relato; e-mail é opcional, mas precisa ser válido', () => {
   expect(reportProblem('', 'Texto longo o bastante', '')).toBe('Escolha o motivo da denúncia.');
@@ -25,10 +25,20 @@ it('vindo da loja ou da mesa, o restaurante já chega preenchido e pode ser troc
   expect(await open(['a', 'b'])).toContain('value="a"');
   expect(await open()).toContain('name="restaurant"');
 });
-it('no endereço público fica fechada, sem link, até o lançamento', () => {
-  expect(prelaunchGate('mycardap.io', '/denunciar')).toMatchObject({ status: 307 });
-  expect(prelaunchGate('mycardap.io', '/api/public/report')).toEqual({ status: 404 });
+it('no endereço público fica aberta, com link no rodapé', () => {
+  expect(prelaunchGate('mycardap.io', '/denunciar')).toBeNull();
+  expect(prelaunchGate('mycardap.io', '/api/public/report')).toBeNull();
   expect(prelaunchGate('hml.mycardap.io', '/denunciar')).toBeNull();
   expect(prelaunchGate('mycardap.io', '/api/public/invite')).toEqual({ status: 404 });
-  expect(renderToStaticMarkup(<LandingFooter />).includes('href="/denunciar"')).toBe(!PRELAUNCH);
+  expect(renderToStaticMarkup(<LandingFooter />).includes('href="/denunciar"')).toBe(true);
+});
+it('o envio aceita o endereço público e recusa outro site', async () => {
+  vi.stubEnv('SITE_ORIGIN', 'https://hml.mycardap.io'); vi.stubEnv('PLATFORM_API_URL', 'http://127.0.0.1:8787');
+  const call = vi.fn(async () => Response.json({ success: true })); vi.stubGlobal('fetch', call);
+  const { POST } = await import('@/app/api/public/report/route');
+  const post = (origin: string) => POST(new Request('http://127.0.0.1:3001/api/public/report', { method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: '{}' }));
+  expect((await post('https://mycardap.io')).status).toBe(200);
+  expect((await post('https://outro.example')).status).toBe(403);
+  expect(call).toHaveBeenCalledTimes(1);
+  vi.unstubAllEnvs(); vi.unstubAllGlobals();
 });

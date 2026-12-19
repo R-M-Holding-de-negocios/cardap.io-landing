@@ -50,7 +50,7 @@ export default function LandingFooter({ home = false }: { home?: boolean }) {
             <Link href="/politica-de-cookies">Cookies</Link>
             <Link href="/termos-do-cliente">Termos do cliente</Link>
             <Link href="/termos-de-afiliados">Termos de afiliados</Link>
-            {!PRELAUNCH && <Link href="/denunciar">Denunciar</Link>}
+            <Link href="/denunciar">Denunciar</Link>
             <CookiePreferencesButton />
           </nav>
         </div>
