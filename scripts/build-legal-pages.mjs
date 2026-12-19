@@ -21,14 +21,7 @@ const clean = md => md.replace(DEPENDS, '').replace(NOTES, '');
 const DOCS = [
   {
     file: 'politica-de-privacidade.md', route: 'politica-de-privacidade', title: 'Política de Privacidade', component: 'PrivacyPage', first: '## 1. Quem é responsável', sections: 13,
-    swaps: [
-      ['Os prazos abaixo são aplicados por uma rotina automática do sistema. **(depende da F3-T29, segunda\nparte, nas linhas que não dizem "Já é automático"; todos os prazos foram confirmados pelo João em 01/12/2026)**',
-       'Estes são os prazos que adotamos. A exclusão já é automática nas linhas que dizem isso; nas demais, a\nrotina automática está em implantação.'],
-      [' (decisão do João de 12/12/2026)', ''],
-      ['; base proposta: exercício regular de direitos, a confirmar na revisão jurídica)', '; base legal: exercício regular de direitos)'],
-      ['Exercício regular de direitos (a confirmar na revisão jurídica)', 'Exercício regular de direitos'],
-    ],
-    after: md => md.replaceAll('Base legal proposta', 'Base legal'),
+    swaps: [],
   },
   {
     file: 'politica-de-cookies.md', route: 'politica-de-cookies', title: 'Política de Cookies', component: 'CookiesPage', first: '## 1. O que são', sections: 6,
