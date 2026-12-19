@@ -17,6 +17,11 @@ describe('encerrar a participação do afiliado', () => {
     expect(actions('ended')).not.toContain('Reativar');
     expect(actions('suspended')).toContain('Reativar'); expect(actions('approved')).toContain('Suspender'); expect(actions('pending')).toContain('Rejeitar');
   });
+  it('LANC-T2: se a regra quita no encerramento, o aviso não diz que o valor fica preso', () => {
+    const html = plain(renderToStaticMarkup(<EndParticipationNotice balanceCents={1740} qualifiedRestaurantCount={1} minimumRestaurantCount={2} settleOnEnd />));
+    expect(html).toContain('recebe o saldo mesmo sem 2 restaurantes'); expect(html).not.toContain('não é liberado');
+    expect(notice(1740, 1)).toContain('não é liberado');
+  });
   it('o aviso diz quanto falta pagar e que não volta atrás', () => {
     expect(notice(30000)).toContain('R$ 300,00'); expect(notice(30000)).toContain('Não dá para desfazer');
     expect(notice(0)).toContain('Não há valor a pagar'); expect(notice(-500)).toContain('Não há valor a pagar');

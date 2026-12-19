@@ -15,7 +15,7 @@ import PayoutEligibilityNotice, { type PayoutUnlock } from '@/components/partner
 import PartnerTaxProfile from '@/components/partner/PartnerTaxProfile';
 import PartnerLegalNotice from '@/components/partner/PartnerLegalNotice';
 
-type Dashboard={code:string;waitlistCount?:number;restaurantCount:number;linkVisits:number;trialCount:number;activeSubscriptionCount:number;earningsCents:number;balanceCents:number;availableCents:number;paidCents:number;pendingCycleCents?:number;pendingDeductionCents?:number;nextPayoutAt?:string|null;qualifiedRestaurantCount:number;minimumRestaurantCount:number;payoutUnlock?:PayoutUnlock|null;restaurants:PartnerRestaurant[];promotion?:SignupPromotion|null};
+type Dashboard={code:string;waitlistCount?:number;restaurantCount:number;linkVisits:number;trialCount:number;activeSubscriptionCount:number;earningsCents:number;balanceCents:number;availableCents:number;paidCents:number;pendingCycleCents?:number;pendingDeductionCents?:number;maxWaitDays?:number|null;nextPayoutAt?:string|null;qualifiedRestaurantCount:number;minimumRestaurantCount:number;payoutUnlock?:PayoutUnlock|null;restaurants:PartnerRestaurant[];promotion?:SignupPromotion|null};
 
 export default function PartnerPortalPage(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[dashboard,setDashboard]=useState<Dashboard|null>(null),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -33,7 +33,7 @@ export default function PartnerPortalPage(){
    <PartnerPromotion promotion={dashboard.promotion??null}/>
    <section className="rounded-3xl bg-white border border-outline p-6"><h2 className="text-sm font-bold text-muted">Restaurantes indicados</h2><p className="text-3xl font-black">{dashboard.restaurantCount}</p></section>
    <PartnerFinancialSummary earningsCents={dashboard.earningsCents} balanceCents={dashboard.balanceCents} availableCents={dashboard.availableCents} paidCents={dashboard.paidCents}/>
-   <PayoutEligibilityNotice qualifiedRestaurantCount={dashboard.qualifiedRestaurantCount} minimumRestaurantCount={dashboard.minimumRestaurantCount} pendingCycleCents={dashboard.pendingCycleCents} pendingDeductionCents={dashboard.pendingDeductionCents} nextPayoutAt={dashboard.nextPayoutAt} payoutUnlock={dashboard.payoutUnlock}/>
+   <PayoutEligibilityNotice qualifiedRestaurantCount={dashboard.qualifiedRestaurantCount} minimumRestaurantCount={dashboard.minimumRestaurantCount} pendingCycleCents={dashboard.pendingCycleCents} pendingDeductionCents={dashboard.pendingDeductionCents} nextPayoutAt={dashboard.nextPayoutAt} payoutUnlock={dashboard.payoutUnlock} maxWaitDays={dashboard.maxWaitDays}/>
    <PartnerTaxProfile/>
    <PartnerPixKey/>
    <PartnerTrafficSummary linkVisits={dashboard.linkVisits} trialCount={dashboard.trialCount} activeSubscriptionCount={dashboard.activeSubscriptionCount} waitlistCount={dashboard.waitlistCount??0}/>

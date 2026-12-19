@@ -22,3 +22,9 @@ it('mostra o que está fechando e o que há para descontar', () => {
   expect(html).toContain('12,00');
   expect(html).toContain('10/12/2026');
 });
+
+it('LANC-T2: com espera máxima, explica quando o saldo sai sem a segunda indicação', () => {
+  const html = (days?: number | null) => renderToStaticMarkup(<PayoutEligibilityNotice qualifiedRestaurantCount={1} minimumRestaurantCount={2} payoutUnlock={null} maxWaitDays={days} />).replace(/<!-- -->/g, '');
+  expect(html(90)).toContain('90 dias depois da primeira comissão válida');
+  expect(html(null)).toBe(html()); expect(html()).not.toContain('90 dias');
+});
