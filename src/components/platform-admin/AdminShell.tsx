@@ -7,7 +7,7 @@ import { usePathname } from 'next/navigation';
 export const ADMIN_GROUPS:[string,[string,string][]][]=[
  ['Dia a dia',[['/admin','Visão geral'],['/admin/restaurants','Restaurantes'],['/admin/support','Atendimento'],['/admin/customers','Clientes']]],
  ['Dinheiro',[['/admin/asaas-events','Eventos do Asaas'],['/admin/invoices','Notas'],['/admin/payouts','Repasses'],['/admin/affiliates','Afiliados'],['/admin/tax-tables','Impostos']]],
- ['Sistema',[['/admin/health','Saúde do sistema'],['/admin/audit','Auditoria']]],
+ ['Sistema',[['/admin/health','Saúde do sistema'],['/admin/errors','Erros'],['/admin/audit','Auditoria']]],
 ];
 /** A página atual: o próprio endereço ou uma página dentro dele (a ficha de um restaurante marca "Restaurantes"). */
 export const isCurrent=(pathname:string,href:string)=>href==='/admin'?pathname==='/admin':pathname===href||pathname.startsWith(`${href}/`);

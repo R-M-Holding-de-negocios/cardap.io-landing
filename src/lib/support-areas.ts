@@ -8,6 +8,7 @@ export const SUPPORT_AREA_LABELS: Record<string, string> = {
   DELIVERY: 'Cardápio online e delivery',
   PAGAMENTO: 'Assinatura e pagamento',
   GESTAO: 'Estoque e gestão',
+  SITE: 'Site, cadastro ou página inicial',
   OUTRO: 'Outra parte',
   NAO_INFORMADO: 'Não informado',
 };

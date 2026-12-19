@@ -15,7 +15,8 @@ it('labels public contact separately from restaurant support and offers a detail
 it('mostra quem fez, a ação em português e o motivo na auditoria',()=>{
  const html=renderToStaticMarkup(<AuditTable items={[{id:'event-1',actorId:'admin-1',actorEmail:'admin@example.com',action:'suspended',entityType:'restaurant',entityId:'rest-1',reason:'Verificação',createdAt:'2026-11-19T00:00:00.000Z'}]}/>);
  expect(html).toContain('admin@example.com');
- expect(html).not.toContain('suspended');
+ // LANC-T5: o nome interno só aparece dentro de "Ver detalhes".
+ expect(html.split('<details')[0]).not.toContain('suspended');
  expect(html).toContain('Verificação');
  for(const coluna of ['Quando','Quem fez','Ação','Registro','Motivo'])expect(html).toContain(coluna);
 });

@@ -47,7 +47,8 @@ describe('tabelas com datas', () => {
   it('auditoria mostra o e-mail de quem fez e o nome do restaurante com link', () => {
     const html = renderToStaticMarkup(<AuditTable now={NOW} items={[{ id: 'x1', actorId: 'adm-1', actorEmail: 'joao@example.com', action: 'suspended', entityType: 'restaurant', entityId: 'r-1', entityName: 'Cantina', restaurantId: 'r-1', reason: 'teste', createdAt: iso(3) }]} />);
     for (const text of ['Quem fez', 'joao@example.com', 'Suspendeu o acesso', 'Restaurante', 'href="/admin/restaurants/r-1"', '>Cantina<', 'há 3 dias']) expect(html, text).toContain(text);
-    expect(html).not.toContain('adm-1');
+    // LANC-T5: o identificador só aparece dentro de "Ver detalhes".
+    expect(html.split('<details')[0]).not.toContain('adm-1');
   });
 });
 

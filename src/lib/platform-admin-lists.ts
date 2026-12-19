@@ -52,6 +52,38 @@ export function dateTimeText(value: string | number | null | undefined): string 
   const time = typeof value === 'number' ? value : value ? Date.parse(value) : Number.NaN;
   return Number.isNaN(time) ? '—' : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' }).format(time);
 }
+/** Com segundos, para cruzar a auditoria com os erros (LANC-T5). */
+export function dateTimeSecondsText(value: string | null | undefined): string {
+  const time = value ? Date.parse(value) : Number.NaN;
+  return Number.isNaN(time) ? '—' : new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/Sao_Paulo' }).format(time);
+}
+
+const AUDIT_FIELDS: Record<string, string> = {
+  status: 'Situação', accountStatus: 'Situação da conta', contractStatus: 'Situação da cobrança', lastErrorCode: 'Último erro da cobrança',
+  held: 'Exclusão segurada', confirmed: 'Conferido', earlyAccess: 'Acesso antecipado', active: 'Promoção ativa',
+  amountCents: 'Valor', inssCents: 'INSS', irrfCents: 'Imposto de renda', issCents: 'ISS', otherCents: 'Outros descontos', netCents: 'Valor líquido',
+  number: 'Número da nota', reference: 'Referência do pagamento', protocol: 'Protocolo', fiscalStatus: 'Situação fiscal',
+  trialDays: 'Dias de teste grátis', discountPercent: 'Desconto (%)', discountMonths: 'Meses com desconto', validUntil: 'Válida até',
+  code: 'Código do afiliado', type: 'Tipo da chave Pix', changed: 'Campos alterados', personType: 'Tipo de pessoa', taxRegime: 'Regime tributário',
+  kind: 'Tabela', validFrom: 'Vale desde', validTo: 'Vale até', reason: 'Motivo', differences: 'Diferenças encontradas', rows: 'Linhas na planilha',
+};
+const AUDIT_VALUES: Record<string, string> = {
+  active: 'Ativo', suspended: 'Suspenso', pending: 'Pendente', approved: 'Aprovado', rejected: 'Rejeitado', ended: 'Encerrado', paid: 'Pago', canceled: 'Cancelado',
+  issued: 'Emitida', requesting: 'Emitindo', failed: 'Falhou', OPEN: 'Aberto', CLOSED: 'Encerrado', PF: 'Pessoa física', PJ: 'Pessoa jurídica',
+  mei: 'MEI', simples: 'Simples Nacional', EMAIL: 'E-mail', PHONE: 'Celular', EVP: 'Chave aleatória',
+  pending_payment: 'Aguardando pagamento', overdue: 'Em atraso', trialing: 'Em teste grátis', refunded: 'Devolvido',
+  misuse: 'Uso em desacordo com os Termos', security: 'Segurança', authority: 'Ordem de autoridade', underage: 'Menor de 18 anos',
+  legalName: 'Nome', nit: 'NIT/PIS', municipalRegistration: 'Inscrição municipal', personType: 'Tipo de pessoa', taxRegime: 'Regime tributário',
+};
+export const auditFieldLabel = (field: string) => AUDIT_FIELDS[field] || field;
+/** Valor do antes e do depois em português: dinheiro em reais, sim ou não, e vazio como "não havia". */
+export function auditValueText(field: string, value: string | number | boolean | null): string {
+  if (value === null || value === '') return 'Não havia';
+  if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
+  if (typeof value === 'number') return field.endsWith('Cents') ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value / 100) : String(value);
+  return field === 'number' || field === 'reference' || field === 'protocol' || field === 'code' ? value : value.split(', ').map(part => AUDIT_VALUES[part] || part).join(', ');
+}
+
 /** "2026-11" vira "11/2026". */
 export const monthText = (value: string | null | undefined) => (value && /^\d{4}-\d{2}$/.test(value) ? `${value.slice(5)}/${value.slice(0, 4)}` : value || '—');
 
