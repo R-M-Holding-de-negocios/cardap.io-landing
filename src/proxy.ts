@@ -18,7 +18,7 @@ function sortearNonce(): string {
 export function proxy(request: NextRequest): NextResponse {
   // Antes de tudo, inclusive do atalho de prefetch: no endereço público só passa o que está aberto.
   const gate = prelaunchGate(request.headers.get('host'), request.nextUrl.pathname);
-  if (gate) return 'location' in gate ? NextResponse.redirect(gate.location, gate.status) : new NextResponse('Página não encontrada', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+  if (gate) return 'location' in gate ? NextResponse.redirect(gate.status === 308 ? gate.location + request.nextUrl.search : gate.location, gate.status) : new NextResponse('Página não encontrada', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
   // Prefetch do next/link não é documento; a documentação do Next recomenda deixar de fora.
   if (request.headers.has('next-router-prefetch') || request.headers.get('purpose') === 'prefetch') return NextResponse.next();
 

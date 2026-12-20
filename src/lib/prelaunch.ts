@@ -1,11 +1,13 @@
 // Pré-lançamento (LANDING-T4, pedido do João em 17/12/2026): enquanto o sistema não abre, a página
 // inicial oferece a lista de espera no lugar do cadastro, e o endereço público só atende a página,
 // os textos legais, a denúncia de conteúdo, a própria lista e o programa de parceiros. Cadastro e admin continuam no endereço de
-// homologação. No lançamento: PRELAUNCH = false e conferir /cadastro em mycardap.io.
+// homologação. O padrão é fechado. O cadastro só abre no pacote da produção montado com "aberto"
+// (deploy/empacotar.sh do sistema), que grava NEXT_PUBLIC_PRELAUNCH=off na montagem: assim um pacote comum,
+// inclusive o da homologação, nunca abre o cadastro por engano.
 import { affiliatePathAllowed } from '@/lib/affiliate-paths';
 import { AFFILIATES_OPEN } from '@/lib/affiliate-program';
 
-export const PRELAUNCH: boolean = true;
+export const PRELAUNCH: boolean = process.env.NEXT_PUBLIC_PRELAUNCH !== 'off';
 export const WAITLIST_ANCHOR = '/#lista';
 export const PUBLIC_ORIGIN = 'https://mycardap.io';
 const PUBLIC_HOSTS = ['mycardap.io', 'www.mycardap.io'];
@@ -19,7 +21,9 @@ const PUBLIC_FILE = /^\/(?:(?:landing|images|images\/landing|fonts)\/)?[\w-]+\.(
 /** O que fazer com um pedido no endereço público: null deixa passar. Só passa o que está na lista. */
 export function prelaunchGate(host: string | null, path: string): null | { status: 404 } | { status: 307 | 308; location: string } {
   const name = (host || '').toLowerCase().replace(/:\d+$/, '').replace(/\.$/, '');
-  if (!PRELAUNCH || !PUBLIC_HOSTS.includes(name)) return null;
+  if (!PUBLIC_HOSTS.includes(name)) return null;
+  // Aberto, tudo passa, mas sempre no endereço principal: do www, o cadastro seria recusado pela origem.
+  if (!PRELAUNCH) return name === 'www.mycardap.io' ? { status: 308, location: `${PUBLIC_ORIGIN}${path}` } : null;
   const affiliate = path.startsWith('/api/affiliates/') ? path.slice(16).split('/') : null;
   const partner = PARTNER_PATHS.has(path) || REFERRAL.test(path) || (!!affiliate && (affiliatePathAllowed('GET', affiliate) || affiliatePathAllowed('POST', affiliate)));
   if (path.startsWith('/api/') || path === '/api') return OPEN_PATHS.has(path) || partner ? null : { status: 404 };
