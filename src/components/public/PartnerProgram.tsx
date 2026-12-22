@@ -124,7 +124,7 @@ export default function PartnerProgram() {
               </div>
               <h3 className="text-xl font-black text-muted">Acompanhamento das comissões</h3>
               <p className="text-sm text-muted leading-relaxed">
-                As comissões registradas aparecem no portal após a confirmação do pagamento. As comissões fecham por mês: o que os seus restaurantes pagaram em um mês é repassado em um único Pix no dia 10 do mês seguinte, sem valor mínimo. Antes do primeiro repasse é preciso ter dois restaurantes distintos aprovados e pagando. Se o restaurante cancelar, as comissões já ganhas continuam suas; devolução ou contestação de uma mensalidade é descontada.
+                As comissões registradas aparecem no portal após a confirmação do pagamento. As comissões fecham por mês: o que os seus restaurantes pagaram em um mês é repassado em um único Pix no dia 10 do mês seguinte, sem valor mínimo. Para o primeiro repasse é preciso ter dois restaurantes distintos aprovados e pagando; se o segundo não vier, o saldo é liberado depois de 90 dias da primeira comissão válida, no próximo dia 10, após a nossa conferência. Se o restaurante cancelar, as comissões já ganhas continuam suas; devolução ou contestação de uma mensalidade é descontada.
               </p>
             </div>
 
@@ -154,7 +154,7 @@ export default function PartnerProgram() {
                 <p className="text-sm text-muted">
                   Arraste para simular o número de restaurantes da sua região usando o Cardap.io.
                 </p>
-                <p className="text-sm text-muted">Exemplo com plano Pro de R$ 129 por mês. A simulação mostra o máximo: 20% do preço cheio. A comissão real é 20% do valor recebido depois da tarifa do meio de pagamento, então fica um pouco abaixo. Quem recebe com CPF tem desconto de INSS e Imposto de Renda no repasse; quem recebe com CNPJ envia nota fiscal antes do pagamento. O repasse exige dois restaurantes válidos e sai no dia 10 do mês seguinte ao pagamento.</p>
+                <p className="text-sm text-muted">Exemplo com plano Pro de R$ 129 por mês. A simulação mostra o máximo: 20% do preço cheio. A comissão real é 20% do valor recebido depois da tarifa do meio de pagamento, então fica um pouco abaixo. Quem recebe com CPF tem desconto de INSS e Imposto de Renda no repasse; quem recebe com CNPJ envia nota fiscal antes do pagamento. O primeiro repasse pede dois restaurantes válidos ou 90 dias de espera, e o Pix sai no dia 10 do mês seguinte ao pagamento.</p>
               </div>
 
               {/* Slider */}

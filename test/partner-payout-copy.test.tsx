@@ -16,6 +16,9 @@ it('fala de comissão registrada sem prometer repasse automático', () => {
   expect(html).toContain('comissões registradas');
   expect(html).toContain('20%');
   expect(html).toContain('dois restaurantes');
+  // Termos 0.9: dois restaurantes só no primeiro repasse, com espera máxima de 90 dias.
+  expect(html).toContain('90 dias');
+  expect(html).not.toContain('O repasse exige dois restaurantes');
   expect(html).toContain('dia 10 do mês seguinte');
   // Cancelar sem devolução não anula comissão (decisão de 18/12/2026).
   expect(html).toContain('Se o restaurante cancelar, as comissões já ganhas continuam suas');

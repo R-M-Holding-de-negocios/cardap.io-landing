@@ -17,14 +17,14 @@ const pages = [
   { name: 'termos', route: 'termos-de-uso', html: renderToStaticMarkup(<TermsPage />), sections: 22,
     has: ['CNPJ 70.657.332/0001-29', 'Básico, R$ 59,00 por mês', 'Essencial, R$ 89,00 por mês', 'Bebida alcoólica não é pedida pelo cliente no sistema.', 'confere um documento de identidade com foto', 'O cardap.io não verifica a idade do cliente', '12 mensalidades', '10 dias corridos', '12. Limite de responsabilidade', '22. Transferência do contrato', 'Feira de Santana/BA'] },
   { name: 'afiliados', route: 'termos-de-afiliados', html: renderToStaticMarkup(<AffiliateTermsPage />), sections: 14,
-    has: ['Termos do Programa de Afiliados', '1. Partes e objeto', '8.3.', 'são mantidas, salvo devolução ou contestação', 'não é cobrado, salvo fraude', 'com aviso por e-mail 30 dias antes', 'Feira de Santana/BA'] },
+    has: ['Termos do Programa de Afiliados', '1. Partes e objeto', '8.3.', 'são mantidas, salvo devolução ou contestação', 'não é cobrado, salvo fraude', 'com aviso por e-mail 30 dias antes', '6.4.', 'Dois restaurantes para o primeiro repasse', '90 dias corridos', 'qualquer que seja o número de restaurantes indicados', '5 dias úteis', 'deixa claro que recebe comissão', 'Feira de Santana/BA'] },
   { name: 'cliente', route: 'termos-do-cliente', html: renderToStaticMarkup(<CustomerTermsPage />), sections: 14,
     has: ['Termos de Uso para Clientes', '18 anos ou mais', 'bloquear a sua conta na loja dele', '5 dias corridos', 'Bebida alcoólica não é vendida pelo cardápio online.', 'não depende de aprovação do restaurante', 'mycardap.io/denunciar', 'No Pix antecipado, quem confirma o pagamento', '14. Lei e foro'] },
 ];
 
 describe.each(pages)('página legal: $name', ({ name, route, html, sections, has }) => {
   it('traz a versão e o conteúdo da minuta', () => {
-    const versions: Record<string, string> = { cookies: 'Versão 0.5, de 18/12/2026', privacidade: 'Versão 0.17, de 19/12/2026', termos: 'Versão 0.16, de 21/12/2026', afiliados: 'Versão 0.8, de 18/12/2026', cliente: 'Versão 0.8, de 20/12/2026' };
+    const versions: Record<string, string> = { cookies: 'Versão 0.5, de 18/12/2026', privacidade: 'Versão 0.17, de 19/12/2026', termos: 'Versão 0.16, de 21/12/2026', afiliados: 'Versão 0.9, de 21/12/2026', cliente: 'Versão 0.8, de 20/12/2026' };
     expect(html).toContain(versions[name]);
     for (const text of has) expect(html, text).toContain(text);
     expect(html.match(/<h2/g)!.length).toBe(sections);
