@@ -29,6 +29,7 @@ const AUDIT_ACTIONS: Record<string, string> = {
   pix_key_viewed: 'Viu a chave Pix', payout_approved: 'Aprovou repasse', payout_paid: 'Registrou Pix pago', payout_canceled: 'Cancelou repasse',
   payout_taxes: 'Calculou os descontos do repasse', payout_invoice_registered: 'Registrou a nota do afiliado', tax_table_created: 'Cadastrou tabela de imposto', tax_table_confirmed: 'Confirmou tabela de imposto',
   'restaurant.affiliate_set': 'Definiu o afiliado do restaurante', 'waitlist.invite_created': 'Gerou convite da lista de espera',
+  'signup_invite.created': 'Criou convite com teste grátis', 'signup_invite.canceled': 'Cancelou convite com teste grátis',
   payout_transfer_requested: 'Enviou o Pix do repasse', payout_reference_replaced: 'Trocou a referência do repasse pela do Pix',
   service_invoice_issued: 'Registrou a nota da mensalidade', service_invoice_canceled: 'Cancelou a nota da mensalidade',
   service_invoice_xml: 'Importou o XML da nota', service_invoice_fiscal: 'Mudou a situação fiscal da nota', export_downloaded: 'Baixou a planilha do mês',
@@ -63,13 +64,14 @@ const AUDIT_FIELDS: Record<string, string> = {
   held: 'Exclusão segurada', confirmed: 'Conferido', earlyAccess: 'Acesso antecipado', active: 'Promoção ativa',
   amountCents: 'Valor', inssCents: 'INSS', irrfCents: 'Imposto de renda', issCents: 'ISS', otherCents: 'Outros descontos', netCents: 'Valor líquido',
   number: 'Número da nota', reference: 'Referência do pagamento', protocol: 'Protocolo', fiscalStatus: 'Situação fiscal',
-  trialDays: 'Dias de teste grátis', discountPercent: 'Desconto (%)', discountMonths: 'Meses com desconto', validUntil: 'Válida até',
+  planId: 'Plano', trialDays: 'Dias de teste grátis', discountPercent: 'Desconto (%)', discountMonths: 'Meses com desconto', validUntil: 'Válida até',
   code: 'Código do afiliado', type: 'Tipo da chave Pix', changed: 'Campos alterados', personType: 'Tipo de pessoa', taxRegime: 'Regime tributário',
   kind: 'Tabela', validFrom: 'Vale desde', validTo: 'Vale até', reason: 'Motivo', differences: 'Diferenças encontradas', rows: 'Linhas na planilha',
 };
 const AUDIT_VALUES: Record<string, string> = {
   active: 'Ativo', suspended: 'Suspenso', pending: 'Pendente', approved: 'Aprovado', rejected: 'Rejeitado', ended: 'Encerrado', paid: 'Pago', canceled: 'Cancelado',
   issued: 'Emitida', requesting: 'Emitindo', failed: 'Falhou', OPEN: 'Aberto', CLOSED: 'Encerrado', PF: 'Pessoa física', PJ: 'Pessoa jurídica',
+  waiting: 'Aguardando', basic: 'Básico', essential: 'Essencial', pro: 'Pro',
   mei: 'MEI', simples: 'Simples Nacional', EMAIL: 'E-mail', PHONE: 'Celular', EVP: 'Chave aleatória',
   pending_payment: 'Aguardando pagamento', overdue: 'Em atraso', trialing: 'Em teste grátis', refunded: 'Devolvido',
   misuse: 'Uso em desacordo com os Termos', security: 'Segurança', authority: 'Ordem de autoridade', underage: 'Menor de 18 anos',

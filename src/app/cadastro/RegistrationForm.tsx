@@ -2,6 +2,7 @@
 
 import { AFFILIATES_OPEN } from '@/lib/affiliate-program';
 import { inviteTokenFrom } from '@/lib/waitlist-invite';
+import { INVITE_PLANS, readInvite, trialInviteText, type TrialOffer } from '@/lib/signup-invites';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
@@ -41,7 +42,11 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
   const [ref,setRef]=useState(initialRef);
   // Convite pessoal da lista de espera: preenche o que a pessoa já deu e trava o código do afiliado.
   const invite=inviteTokenFrom(search.get('convite'));
-  const [invited,setInvited]=useState<'none'|'loading'|'ok'|'invalid'>(invite?'loading':'none');
+  // Convite com teste grátis (CONV-T1): plano e dias vêm do servidor; não há o que escolher.
+  const [trial,setTrial]=useState<TrialOffer|null>(null);
+  const [invited,setInvited]=useState<'none'|'loading'|'ok'|'invalid'|'failed'>(invite?'loading':'none');
+  // Sem o convite conferido, nada é enviado: a conta nasceria com cobrança, sem o teste prometido.
+  const checking=invited==='loading'||invited==='failed';
   const [locked,setLocked]=useState(false);
   const [loading,setLoading]=useState(false);
   const [error,setError]=useState('');
@@ -65,16 +70,17 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
     if(!invite)return;
     const controller=new AbortController();
     fetch(`/api/public/invite/${invite}`,{signal:controller.signal,cache:'no-store'})
-      .then(response=>response.ok?response.json():null)
-      .then((data:{name?:string;restaurantName?:string;whatsapp?:string;email?:string;ref?:string}|null)=>{
+      .then(readInvite)
+      .then((data:{name?:string;restaurantName?:string;whatsapp?:string;email?:string;ref?:string;trial?:TrialOffer}|null)=>{
         if(controller.signal.aborted)return;
         if(!data){setInvited('invalid');return;}
+        if(data.trial){if(!INVITE_PLANS[data.trial.planId]){setInvited('invalid');return;}setTrial(data.trial);setPlanId(data.trial.planId as SignupPlan);setRef('');setInvited('ok');return;}
         const form=formRef.current,fill=(name:string,value?:string)=>{const field=form?.elements.namedItem(name);if(field instanceof HTMLInputElement&&value&&!field.value.trim())field.value=value;};
         fill('restaurantName',data.restaurantName);fill('ownerName',data.name);fill('email',data.email);
         fill('phone',(data.whatsapp||'').replace(/^(\d\d)(\d+)(\d{4})$/,'($1) $2-$3'));
         if(AFFILIATES_OPEN&&data.ref){setRef(data.ref);setLocked(true);}setInvited('ok');
       })
-      .catch(()=>{if(!controller.signal.aborted)setInvited('invalid');});
+      .catch(()=>{if(!controller.signal.aborted)setInvited('failed');});
     return ()=>controller.abort();
   },[invite]);
   const [generated,setGenerated]=useState<{email:string;password:string}|null>(null);
@@ -145,7 +151,7 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
       ...(companyPayload(company,String(form.get('cpfCnpj')||''))?{company:companyPayload(company,String(form.get('cpfCnpj')||''))}:{}),
       password:String(form.get('password')||''),
       acceptTerms:form.get('acceptTerms')==='on',
-      planId,paymentMethod,...(invited==='ok'?{invite}:{}),...(!locked&&ref.trim()?{ref:ref.trim().toUpperCase()}:{})
+      planId,paymentMethod,...(invited==='ok'?{invite}:{}),...(!trial&&!locked&&ref.trim()?{ref:ref.trim().toUpperCase()}:{})
     };
     try{
       const response=await fetch(apiUrl,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),credentials:'same-origin'});
@@ -173,7 +179,7 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
         <a href={complete.entry||productUrl('/login')} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-action px-6 py-3 font-bold text-white">{complete.action} <ArrowRight className="h-4 w-4"/></a>
       </div>:<>
         <h1 className="mt-2 text-3xl font-black sm:text-4xl">Crie sua conta</h1>
-        <p className="mt-3 leading-relaxed text-muted">Escolha seu plano e a forma de pagamento. Você entrará no sistema para acompanhar a cobrança após criar a conta.</p>
+        <p className="mt-3 leading-relaxed text-muted">{trial?'Preencha os dados do restaurante e comece a usar hoje.':'Escolha seu plano e a forma de pagamento. Você entrará no sistema para acompanhar a cobrança após criar a conta.'}</p>
         {error&&<p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
         {testFill&&<div className="mt-5 rounded-xl border border-dashed border-action p-3 text-sm">
           <button type="button" onClick={fillTestData} className="min-h-11 rounded-full border border-action px-4 font-bold text-action">Preencher dados de teste</button>
@@ -181,13 +187,16 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
           {generated&&<p className="mt-2">E-mail: <strong>{generated.email}</strong> · Senha gerada: <strong>{generated.password}</strong></p>}
         </div>}
         <form ref={formRef} onSubmit={submit} className="mt-8 space-y-6">
-          {invited==='ok'&&<p role="status" className="rounded-2xl border border-action bg-peach p-4 text-sm font-bold">Seu convite já preencheu os dados da lista de espera. Confira e complete o restante.</p>}
+          {trial&&<div role="status" className="rounded-2xl border border-action bg-peach p-4 text-sm"><p className="text-lg font-black">{trialInviteText(trial).title}</p><p className="mt-1">{trialInviteText(trial).line}</p></div>}
+          {invited==='ok'&&!trial&&<p role="status" className="rounded-2xl border border-action bg-peach p-4 text-sm font-bold">Seu convite já preencheu os dados da lista de espera. Confira e complete o restante.</p>}
+          {invited==='loading'&&<p role="status" className="text-sm font-bold">Conferindo seu convite…</p>}
+          {invited==='failed'&&<p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-900">Não consegui conferir seu convite. Atualize a página para tentar de novo.</p>}
           {invited==='invalid'&&<p role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold text-amber-900">Este convite não vale mais. Você pode se cadastrar normalmente ou pedir um novo convite.</p>}
-          <fieldset><legend className="mb-3 font-bold">Escolha seu plano</legend><div className="grid gap-3 sm:grid-cols-3">{plans.map(plan=><label key={plan.id} className={`rounded-2xl border p-4 ${plan.comingSoon?'cursor-not-allowed border-dashed border-outline opacity-60':planId===plan.id?'cursor-pointer border-action bg-peach ring-2 ring-action':'cursor-pointer border-outline'}`}>
+          {!trial&&!checking&&<fieldset><legend className="mb-3 font-bold">Escolha seu plano</legend><div className="grid gap-3 sm:grid-cols-3">{plans.map(plan=><label key={plan.id} className={`rounded-2xl border p-4 ${plan.comingSoon?'cursor-not-allowed border-dashed border-outline opacity-60':planId===plan.id?'cursor-pointer border-action bg-peach ring-2 ring-action':'cursor-pointer border-outline'}`}>
             <input type="radio" name="plan" value={plan.id} checked={planId===plan.id} disabled={plan.comingSoon} onChange={()=>setPlanId(plan.id)} className="sr-only"/>
             <span className="block font-bold">{plan.name}{plan.comingSoon&&<span className="ml-2 rounded-full bg-cream px-2 py-0.5 text-xs font-bold text-muted">Em breve</span>}</span><span className="mt-1 block text-xl font-black">{plan.price}<small className="text-xs font-medium">/mês</small></span><span className="mt-2 block text-xs text-muted">{plan.description}</span>
-          </label>)}</div></fieldset>
-          <label className="block text-sm font-bold">Forma de pagamento<select value={paymentMethod} onChange={event=>setPaymentMethod(event.target.value as PaymentMethod)} className="mt-1 min-h-12 w-full rounded-xl border border-outline bg-white p-3"><option value="PIX">Pix</option><option value="CREDIT_CARD">Cartão de crédito</option></select></label>
+          </label>)}</div></fieldset>}
+          <label className="block text-sm font-bold">{trial?'Como prefere pagar depois do teste':'Forma de pagamento'}<select value={paymentMethod} onChange={event=>setPaymentMethod(event.target.value as PaymentMethod)} className="mt-1 min-h-12 w-full rounded-xl border border-outline bg-white p-3"><option value="PIX">Pix</option><option value="CREDIT_CARD">Cartão de crédito</option></select></label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="block text-sm font-bold">Nome do restaurante<input name="restaurantName" required maxLength={120} className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3"/></label>
             <label className="block text-sm font-bold">Seu nome<input name="ownerName" required maxLength={120} className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3"/></label>
@@ -205,10 +214,10 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
             </div>
           </fieldset>
           <label className="block text-sm font-bold">Senha de acesso<input name="password" type="password" autoComplete="new-password" required minLength={12} aria-invalid={!!fieldErrors.password} aria-describedby={fieldErrors.password?'password-error':undefined} onInput={()=>setFieldErrors(current=>({...current,password:undefined}))} className={`mt-1 min-h-12 w-full rounded-xl border p-3 ${fieldErrors.password?'border-red-500':'border-outline'}`}/>{fieldErrors.password&&<span id="password-error" role="alert" className="mt-1 block text-xs font-bold text-red-700">{fieldErrors.password}</span>}<span className="mt-1 block text-xs font-normal text-muted">Use ao menos 12 caracteres.</span></label>
-          {AFFILIATES_OPEN&&<label className="block text-sm font-bold">Cupom ou código de afiliado (opcional)<input value={ref} readOnly={locked} onChange={event=>setRef(event.target.value.toUpperCase())} maxLength={12} autoComplete="off" className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3"/><span className="mt-1 block text-xs font-normal text-muted">Se tiver promoção, ela entra ao criar a conta.</span></label>}
+          {AFFILIATES_OPEN&&!trial&&<label className="block text-sm font-bold">Cupom ou código de afiliado (opcional)<input value={ref} readOnly={locked} onChange={event=>setRef(event.target.value.toUpperCase())} maxLength={12} autoComplete="off" className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3"/><span className="mt-1 block text-xs font-normal text-muted">Se tiver promoção, ela entra ao criar a conta.</span></label>}
           {summary&&<div role="status" className="rounded-2xl border border-action bg-peach p-4 text-sm"><p className="font-bold text-action">{summary.title}</p>{summary.lines.map(line=><p key={line} className="mt-1">{line}</p>)}</div>}
           <TermsAcceptance name="acceptTerms" error={fieldErrors.acceptTerms}/>
-          <button type="submit" disabled={loading} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-6 py-3 font-bold text-white disabled:opacity-60">{loading?'Criando conta...':'Criar conta e continuar'}<ArrowRight className="h-4 w-4"/></button>
+          <button type="submit" disabled={loading||checking} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-6 py-3 font-bold text-white disabled:opacity-60">{loading?'Criando conta...':'Criar conta e continuar'}<ArrowRight className="h-4 w-4"/></button>
         </form>
       </>}
     </section>

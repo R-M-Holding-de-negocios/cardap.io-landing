@@ -1,5 +1,4 @@
 // LANC-T6: abertura sem o programa de afiliados. A chave fecha só a entrada.
-import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import RegistrationForm from '@/app/cadastro/RegistrationForm';
@@ -15,8 +14,12 @@ function render(open: boolean) {
   return { page: renderToStaticMarkup(<Page />), footer: renderToStaticMarkup(<LandingFooter />), form: renderToStaticMarkup(<RegistrationForm />), go: (host: string) => referralDestination(host, 'ABCDEF123456') };
 }
 
-it('a abertura sai com o programa fechado', () => {
-  expect(readFileSync('src/lib/affiliate-program.ts', 'utf8')).toContain('AFFILIATES_OPEN: boolean = false');
+it('o programa só abre no pacote que abre o cadastro (AFIL-T5)', async () => {
+  for (const [valor, aberto] of [[undefined, false], ['on', false], ['off', true]] as const) {
+    vi.resetModules(); if (valor) vi.stubEnv('NEXT_PUBLIC_PRELAUNCH', valor);
+    expect((await vi.importActual<{ AFFILIATES_OPEN: boolean }>('@/lib/affiliate-program')).AFFILIATES_OPEN, String(valor)).toBe(aberto);
+    vi.unstubAllEnvs();
+  }
 });
 it('fechado: sem candidatura, sem links no rodapé, sem código no cadastro nem no link de indicação', () => {
   const { page, footer, form, go } = render(false);
