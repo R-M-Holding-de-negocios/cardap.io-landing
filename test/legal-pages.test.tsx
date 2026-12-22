@@ -24,7 +24,7 @@ const pages = [
 
 describe.each(pages)('página legal: $name', ({ name, route, html, sections, has }) => {
   it('traz a versão e o conteúdo da minuta', () => {
-    const versions: Record<string, string> = { cookies: 'Versão 0.5, de 18/12/2026', privacidade: 'Versão 0.17, de 19/12/2026', termos: 'Versão 0.16, de 21/12/2026', afiliados: 'Versão 0.9, de 21/12/2026', cliente: 'Versão 0.8, de 20/12/2026' };
+    const versions: Record<string, string> = { cookies: 'Versão 0.5, de 18/12/2026', privacidade: 'Versão 0.18, de 22/12/2026', termos: 'Versão 0.17, de 22/12/2026', afiliados: 'Versão 0.9, de 21/12/2026', cliente: 'Versão 0.9, de 22/12/2026' };
     expect(html).toContain(versions[name]);
     for (const text of has) expect(html, text).toContain(text);
     expect(html.match(/<h2/g)!.length).toBe(sections);

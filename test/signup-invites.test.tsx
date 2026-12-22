@@ -4,6 +4,7 @@ import { expect, it, vi } from 'vitest';
 import { platformAdminPathAllowed } from '@/lib/platform-admin-paths';
 import { ADMIN_GROUPS } from '@/components/platform-admin/AdminShell';
 import { auditActionLabel } from '@/lib/platform-admin-lists';
+import { TRIAL_NOTICE, TrialNotice } from '@/components/public/TrialNotice';
 import { trialInviteMessage, trialInviteText, trialInviteWhatsapp } from '@/lib/signup-invites';
 import { InviteLink, InviteList, type SignupInvite } from '@/components/platform-admin/SignupInvites';
 
@@ -24,6 +25,13 @@ it('mensagem e aviso do cadastro dizem dias, plano e preço', () => {
   expect(text).toBe('Oi! Aqui é do cardap.io. Seu convite dá 90 dias grátis no plano Essencial, sem cartão. Depois fica R$ 89 por mês, e você pode parar antes sem pagar nada. Para começar: https://mycardap.io/convite/abc');
   expect(trialInviteWhatsapp(text)).toBe(`https://wa.me/?text=${encodeURIComponent(text)}`);
   expect(trialInviteText({ planId: 'pro', days: 1, priceCents: 12900 })).toEqual({ title: '1 dia grátis no plano Pro', line: 'Nada é cobrado agora. Depois do teste, R$ 129 por mês. Se não quiser continuar, é só não pagar.' });
+});
+it('aviso do teste grátis: aparece com convite ou promoção com dias, nunca sem teste', () => {
+  // Texto aprovado em 22/12/2026: não mudar sem nova aprovação.
+  expect(TRIAL_NOTICE).toBe('Durante o teste grátis, o sistema pode ter falhas. Mantenha outra forma de atender. Nossa responsabilidade é limitada, como explica a seção 12 dos Termos de Uso.');
+  expect(renderToStaticMarkup(<TrialNotice days={90} />)).toContain(TRIAL_NOTICE);
+  expect(renderToStaticMarkup(<TrialNotice days={0} />)).toBe('');
+  expect(renderToStaticMarkup(<TrialNotice />)).toBe('');
 });
 it('a lista mostra a situação de cada convite; só o que aguarda pode ser cancelado', () => {
   const base = { planId: 'essential', trialDays: 90, createdAt: '2026-12-21T12:00:00.000Z', expiresAt: '2027-01-20T12:00:00.000Z', createdBy: 'a@example.com', usedAt: null, establishmentId: null, restaurantName: null, trialEndsAt: null };

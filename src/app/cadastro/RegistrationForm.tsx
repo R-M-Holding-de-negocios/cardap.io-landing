@@ -14,6 +14,7 @@ import { promotionSummary, type SignupPromotion } from '@/lib/signup-promotion';
 import { cnpjProblem, normalizeCpfCnpj, passwordProblem } from '@/lib/cpf-cnpj';
 import { addressProblem, cepDigits, formatCep, normalizeAddress, UFS, type Address, type AddressField } from '@/lib/address';
 import { companyAddress, companyNotice, companyPayload, lookup, lookupPath, titleCase, type CepResult, type CompanyNotice, type CompanyResult } from '@/lib/signup-lookup';
+import { TrialNotice } from '@/components/public/TrialNotice';
 import TermsAcceptance from '@/components/public/TermsAcceptance';
 
 type FieldErrors={cpfCnpj?:string;password?:string;acceptTerms?:string}&Partial<Record<`address.${AddressField}`,string>>;
@@ -216,6 +217,7 @@ export default function RegistrationForm({testFill=false}:{testFill?:boolean}){
           <label className="block text-sm font-bold">Senha de acesso<input name="password" type="password" autoComplete="new-password" required minLength={12} aria-invalid={!!fieldErrors.password} aria-describedby={fieldErrors.password?'password-error':undefined} onInput={()=>setFieldErrors(current=>({...current,password:undefined}))} className={`mt-1 min-h-12 w-full rounded-xl border p-3 ${fieldErrors.password?'border-red-500':'border-outline'}`}/>{fieldErrors.password&&<span id="password-error" role="alert" className="mt-1 block text-xs font-bold text-red-700">{fieldErrors.password}</span>}<span className="mt-1 block text-xs font-normal text-muted">Use ao menos 12 caracteres.</span></label>
           {AFFILIATES_OPEN&&!trial&&<label className="block text-sm font-bold">Cupom ou código de afiliado (opcional)<input value={ref} readOnly={locked} onChange={event=>setRef(event.target.value.toUpperCase())} maxLength={12} autoComplete="off" className="mt-1 min-h-12 w-full rounded-xl border border-outline p-3"/><span className="mt-1 block text-xs font-normal text-muted">Se tiver promoção, ela entra ao criar a conta.</span></label>}
           {summary&&<div role="status" className="rounded-2xl border border-action bg-peach p-4 text-sm"><p className="font-bold text-action">{summary.title}</p>{summary.lines.map(line=><p key={line} className="mt-1">{line}</p>)}</div>}
+          <TrialNotice days={trial?.days??promotion?.trialDays}/>
           <TermsAcceptance name="acceptTerms" error={fieldErrors.acceptTerms}/>
           <button type="submit" disabled={loading||checking} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-action px-6 py-3 font-bold text-white disabled:opacity-60">{loading?'Criando conta...':'Criar conta e continuar'}<ArrowRight className="h-4 w-4"/></button>
         </form>
